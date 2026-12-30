@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { budgetRows } from './fixtures.mjs';
 import { loadScripts, plain } from './load-script.mjs';
@@ -113,9 +114,29 @@ test('January reports December of the previous year', () => {
   assert.throws(() => registry.parsePeriod_('2025-13'), /YYYY-MM/);
 });
 
-test('every menu function of the registry exists', () => {
+test('the daily check is created only once', () => {
   const { registry } = loadRegistry({ values: [], today: new Date() });
-  ['turnOnMonthlyReports', 'turnOffMonthlyReports', 'runReportsNow', 'setUpRegistry'].forEach((name) => assert.equal(typeof registry[name], 'function'));
+  const triggers = [];
+  const builder = { timeBased: () => builder, everyDays: () => builder, atHour: () => builder,
+    create: () => triggers.push({ getHandlerFunction: () => 'runScheduledReports' }) };
+  registry.ScriptApp = { getProjectTriggers: () => triggers, newTrigger: () => builder };
+  registry.scheduleReports_();
+  registry.scheduleReports_();
+  assert.equal(triggers.length, 1);
+});
+
+test('the schedule does nothing with an empty registry', () => {
+  const { registry, reported } = loadRegistry({ values: [], today: new Date(2025, 1, 3, 6) });
+  registry.runScheduledReports();
+  assert.deepEqual(reported, []);
+});
+
+test('every menu item of the registry points to a function that exists', () => {
+  const read = (name) => readFileSync(new URL(`../deployer/${name}.js`, import.meta.url), 'utf8');
+  const code = ['Registry', 'Deployer', 'MonthlyReports'].map(read).join('\n');
+  const names = [...code.matchAll(/addItem\('[^']+', '(\w+)'\)/g)].map((match) => match[1]);
+  assert.equal(names.length, 4);
+  names.forEach((name) => assert.match(code, new RegExp(`function ${name}\\(`)));
 });
 
 test('checkboxes appear only next to a client and keep their value', () => {

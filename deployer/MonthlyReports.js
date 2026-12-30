@@ -1,27 +1,18 @@
 /**
- * Reporte mensual automático de los clientes marcados en "Monthly report".
+ * Reporte mensual automático. La casilla "Monthly report" lo activa o desactiva.
  *
  * Un activador revisa la lista cada día y prepara el mes anterior de quien aún no lo
  * tenga. Así un error o una lista larga se resuelven solos al día siguiente. Los
- * borradores quedan en el Gmail de la persona que pulsó "Turn on".
+ * borradores quedan en el Gmail de la persona que pulsó "Set up".
  */
 const REPORT_TRIGGER = 'runScheduledReports';
 const MONTH_NAMES = Object.freeze(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
 
-function turnOnMonthlyReports() {
-  requirePermissions_();
-  removeReportTriggers_();
+/** Crea la revisión diaria una sola vez. Si no hay casillas marcadas, no hace nada. */
+function scheduleReports_() {
+  const isScheduled = ScriptApp.getProjectTriggers().some((trigger) => trigger.getHandlerFunction() === REPORT_TRIGGER);
+  if (isScheduled) return;
   ScriptApp.newTrigger(REPORT_TRIGGER).timeBased().everyDays(1).atHour(REPORT_CONFIG.hour).create();
-  SpreadsheetApp.getUi().alert(
-    `Monthly reports are on. From day ${REPORT_CONFIG.firstDayOfMonth} of each month, the checked clients get last month's report, ` +
-    'and the email drafts appear in your Gmail. Nothing is sent automatically.',
-  );
-}
-
-function turnOffMonthlyReports() {
-  requirePermissions_();
-  removeReportTriggers_();
-  SpreadsheetApp.getUi().alert('Monthly reports are off. If another person turned them on, that person must turn them off.');
 }
 
 function runReportsNow() {
@@ -31,8 +22,7 @@ function runReportsNow() {
   const answer = ui.prompt('Run monthly reports', `Month to report, as YYYY-MM (blank for ${lastMonth.key}):`, ui.ButtonSet.OK_CANCEL);
   if (answer.getSelectedButton() !== ui.Button.OK) return;
   const period = answer.getResponseText().trim() ? parsePeriod_(answer.getResponseText()) : lastMonth;
-  const summary = runReports_(period, (client) => client.wantsReport);
-  showSummary_(`Reports for ${period.key}`, Object.keys(summary).length ? summary : { 'Checked clients': 0 });
+  showSummary_(`Reports for ${period.key}`, runReports_(period, (client) => client.wantsReport));
 }
 
 function runScheduledReports() {
@@ -68,12 +58,6 @@ function tryCreateReport_(client, period) {
     console.error(`Row ${client.rowNumber}: ${error.stack}`);
     return { status: 'Error', details: error.message };
   }
-}
-
-function removeReportTriggers_() {
-  ScriptApp.getProjectTriggers()
-    .filter((trigger) => trigger.getHandlerFunction() === REPORT_TRIGGER)
-    .forEach((trigger) => ScriptApp.deleteTrigger(trigger));
 }
 
 function previousPeriod_(date) {

@@ -26,13 +26,12 @@ The PROSPR template already calls a central library (`ProsprScript`) from thin c
 
 Everything is controlled from the registry spreadsheet. Nothing extra is installed in the client's file.
 
-1. Run **Deployment > Set up registry** once to add the new columns.
-2. Check **Monthly report** for each client that wants it and fill in **Client email** (optional). Uncheck it to stop.
-3. Choose **Monthly reports > Turn on**. The person who does this receives all the drafts in their Gmail, so only one person should do it.
+1. One person chooses **Client tools > Set up**. The drafts will arrive in that person's Gmail.
+2. Check **Monthly report** for each client that wants it and fill in **Client email** (optional). Uncheck it to stop. The checkbox appears when the client's name is written.
 
-From day 3 of each month, at about 6:00, each checked client gets a report tab for the previous month and an email draft. An advisor reviews and sends it. **Last report** and **Report result** show what happened. **Run now...** does the same for any month.
+From day 3 of each month, at about 6:00, each checked client gets a report tab for the previous month and an email draft. An advisor reviews and sends it. **Last report** and **Report result** show what happened. **Run monthly reports now...** does the same for any month.
 
-- **One daily trigger looks for missing reports**, instead of one trigger per client. An error or a list too long for one run is picked up again the next day, and no month is repeated.
+- **One daily check looks for missing reports**, instead of one trigger per client. It does nothing if no box is checked. An error or a list too long for one run is picked up again the next day, and no month is repeated.
 - **The month selector is changed for a few seconds and then restored**, because "Monthly Budget" calculates one month at a time. Someone looking at that tab at that moment will see it change.
 - **No draft is created** if the plan does not cover that year or the month has no transactions.
 - The admin code is not asked for here. Access depends on who can edit the registry and the client spreadsheets.
@@ -43,12 +42,13 @@ The start day and the hour are in `deployer/Config.js`.
 
 | Person | Needs |
 | --- | --- |
-| Whoever deploys or turns on the reports | Edit access to the registry and to each client spreadsheet (being the owner is not required), and view access to the library |
+| Whoever sets up the registry or deploys | Edit access to the registry and to each client spreadsheet (being the owner is not required), and view access to the library |
 | Whoever opens the Admin menu | Edit access to the spreadsheet and view access to the library. Without the library, the menu does not appear |
 
 ### The Google permission screen
 
 - It appears the first time each person uses the menu in each spreadsheet, and the first time they use the registry. **Check every box.** If one is missing, the script asks again before doing anything.
+- It opens in a new window. If the browser blocks it, Google Sheets only shows "Something went wrong": allow pop-ups for `docs.google.com` and try again.
 - It may say that Google has not verified the app. This is normal for an internal script that has not gone through Google's review.
 - It shows the **owner of the spreadsheet** as the developer, because a script inside a spreadsheet belongs to its owner. If the client owns the file, the client's email appears there.
 - Anyone who can edit a spreadsheet can also change the script inside it, and that script runs with the permissions of whoever opens the menu, including Gmail. If clients can edit their file, prefer the reports from the registry: that code stays under the company's control.
@@ -73,7 +73,7 @@ The start day and the hour are in `deployer/Config.js`.
    - In [Google Cloud](https://console.cloud.google.com), choose or create a project and enable the **Apps Script API**.
    - Configure its OAuth consent screen. In Google Workspace, choose **Internal**. Otherwise choose **External** and add the people who will deploy as test users.
    - In the deployer's **Project settings**, choose **Change project** and enter the project number. This cannot be undone for that script.
-7. In that spreadsheet, choose **Deployment > Set up registry**, add the clients, and run **Preview** before **Deploy**.
+7. In that spreadsheet, choose **Client tools > Set up**, add the clients, and run **Preview deployment** before **Deploy to clients**.
 
 To release a change: create a new library version, update its version in `deployer/Config.js` and `deployer/appsscript.json`, and deploy again.
 

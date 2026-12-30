@@ -1,16 +1,12 @@
-/** Menús y lectura de la lista de clientes, compartidos por el despliegue y los reportes. */
+/** Menú y lectura de la lista de clientes, compartidos por el despliegue y los reportes. */
 function onOpen() {
-  const ui = SpreadsheetApp.getUi();
-  ui.createMenu('Deployment')
-    .addItem('Set up registry', 'setUpRegistry')
-    .addItem('Preview (no changes)', 'previewDeployment')
-    .addItem('Deploy to clients', 'deployToClients')
-    .addToUi();
-  ui.createMenu('Monthly reports')
-    .addItem('Turn on', 'turnOnMonthlyReports')
-    .addItem('Turn off', 'turnOffMonthlyReports')
+  SpreadsheetApp.getUi().createMenu('Client tools')
+    .addItem('Set up', 'setUpRegistry')
     .addSeparator()
-    .addItem('Run now...', 'runReportsNow')
+    .addItem('Preview deployment (no changes)', 'previewDeployment')
+    .addItem('Deploy to clients', 'deployToClients')
+    .addSeparator()
+    .addItem('Run monthly reports now...', 'runReportsNow')
     .addToUi();
 }
 
@@ -29,7 +25,7 @@ function requirePermissions_() {
   ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
 }
 
-/** Prepara la pestaña. Se puede repetir: no borra clientes ni cambia las casillas. */
+/** Prepara la pestaña y la revisión diaria. Se puede repetir: no borra clientes ni cambia las casillas. */
 function setUpRegistry() {
   requirePermissions_();
   const spreadsheet = SpreadsheetApp.getActive();
@@ -38,6 +34,10 @@ function setUpRegistry() {
   sheet.setFrozenRows(1);
   REGISTRY_WIDTHS.forEach((width, index) => sheet.setColumnWidth(index + 1, width));
   refreshCheckboxes_(sheet);
+  scheduleReports_();
+  SpreadsheetApp.getUi().alert(
+    'The registry is ready. Check "Monthly report" for each client that wants it. The email drafts will appear in your Gmail; nothing is sent automatically.',
+  );
 }
 
 /** Deja casilla solo en las filas con cliente, y conserva las que ya estaban marcadas. */
@@ -59,9 +59,8 @@ function withRegistry_(action) {
   try {
     const sheet = SpreadsheetApp.getActive().getSheetByName(DEPLOY_CONFIG.registrySheet);
     const hasRows = sheet && sheet.getLastRow() > 1;
-    const clients = hasRows ? readClients_(sheet.getRange(2, 1, sheet.getLastRow() - 1, REGISTRY_HEADERS.length).getValues()) : [];
-    if (!clients.length) throw new Error('Add at least one client to the registry first.');
-    return action(sheet, clients);
+    const values = hasRows ? sheet.getRange(2, 1, sheet.getLastRow() - 1, REGISTRY_HEADERS.length).getValues() : [];
+    return action(sheet, readClients_(values));
   } finally {
     documentLock.releaseLock();
   }
@@ -105,5 +104,6 @@ function processClients_(clients, process) {
 
 function showSummary_(title, counts) {
   const ui = SpreadsheetApp.getUi();
-  ui.alert(title, Object.keys(counts).map((status) => `${status}: ${counts[status]}`).join('\n'), ui.ButtonSet.OK);
+  const lines = Object.keys(counts).map((status) => `${status}: ${counts[status]}`);
+  ui.alert(title, lines.join('\n') || 'There are no clients to process.', ui.ButtonSet.OK);
 }
