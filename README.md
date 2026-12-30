@@ -81,7 +81,7 @@ The registry also needs to open the client spreadsheets, call the Apps Script AP
 The [evaluation list](https://docs.google.com/spreadsheets/d/1a-Ms8ZnDoEhrnPCuBAl3xo6DaWIaje5dKgvEH4giLzI/edit) is already linked to a Google Cloud project, so nothing needs to be configured there.
 
 1. Make a copy of each sample, which have no Admin menu: [sample 1](https://docs.google.com/spreadsheets/d/1IUuhbE_0AQY-5ytS14dVmQkrR3h4MGYLh9jEeVB3e2k/copy) and [sample 2](https://docs.google.com/spreadsheets/d/1DqiDHBN-QHPvdmG28ByS-GavzzxXI1uJi0OpbT-HiS0/copy).
-2. Turn on the Apps Script API once at <https://script.google.com/home/usersettings>.
+2. Turn on the Apps Script API once at <https://script.google.com/home/usersettings>. Otherwise, **Deploy** fails with `Apps Script API error 403: User has not enabled the Apps Script API`. **Preview** does not detect it.
 3. Add the name and the link of your copies to the list.
 4. Choose **Client tools > Preview deployment**, accept the permissions and choose it again. Then choose **Deploy to clients**.
 5. Reload your copies: they now have the Admin menu.
@@ -95,7 +95,7 @@ Use the list itself, not a copy: a copy goes back to the default Google Cloud pr
 - The admin code prevents accidental use. It is not strong security: anyone who can edit a spreadsheet can also read its data and add their own scripts.
 - `GmailApp` requires the broad Gmail permission, even though the script only creates drafts.
 - The deployer cannot detect an Admin menu created by another project. The original PROSPR template has one in its `Code.gs`: remove it first, or the spreadsheet will show two.
-- Copying a spreadsheet also copies its scripts. Create new clients from a template without the Admin menu; otherwise the copy gets a second installation.
+- Copying a spreadsheet also copies its scripts, so deploying to a copy of a spreadsheet that has the menu adds a second one. Create new clients from a template without the Admin menu; otherwise the copy gets a second installation.
 - With an **External** consent screen in testing, Google authorizations expire after 7 days, which stops the automatic reports. Use an **Internal** one (Google Workspace) in production.
 - Installing takes about 15 seconds per client, and Google stops a script after 6 minutes. Longer lists need several runs: the rest is marked as Pending and goes first next time.
 - A category that stays within the limits is not flagged, even if its items cancel each other out.
