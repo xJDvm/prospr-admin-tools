@@ -5,7 +5,7 @@ const GAP = 8;
 const MARGIN = 12;
 
 /**
- * Un único globo para todos los botones con `data-tip`. Aparece al pasar el ratón, al
+ * Un único globo para todos los botones con `data-tip-text`. Aparece al pasar el ratón, al
  * enfocar con el teclado y al tocar. Vive en la capa superior, así que nada lo recorta.
  */
 export function setUpTooltips(root = document) {
@@ -33,7 +33,7 @@ export function setUpTooltips(root = document) {
     place(bubble, trigger);
   };
 
-  root.querySelectorAll('[data-tip]').forEach((trigger) => {
+  root.querySelectorAll('[data-tip-text]').forEach((trigger) => {
     trigger.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'touch') timer = setTimeout(() => open(trigger), OPEN_DELAY_MS);
     });

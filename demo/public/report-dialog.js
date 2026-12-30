@@ -1,15 +1,16 @@
 /* global buildReportRows_, buildEmailHtml_, formatMoney_, formatPercent_ */
 import { byId, element, setUpTabs } from './dom.js';
+import { t } from './i18n.js';
 
 const selectTab = setUpTabs(['sheet', 'email']);
 
 export function openReport(client, periodName) {
   const { model } = client.report;
   byId('report-title').textContent = client.name;
-  byId('report-period').textContent = client.hasBorrowedFigures ? `${periodName}, with sample figures` : periodName;
+  byId('report-period').textContent = client.hasBorrowedFigures ? t('sampleFigures', periodName) : periodName;
   // La primera fila es el título, que ya se muestra arriba.
   byId('report-rows').replaceChildren(...buildReportRows_(model).slice(2).map(renderRow));
-  byId('email-recipient').textContent = `To: ${client.email || 'empty, you add it in Gmail'}`;
+  byId('email-recipient').textContent = client.email ? t('recipient', client.email) : t('noRecipient');
   byId('email-body').srcdoc = buildEmailHtml_(model);
   selectTab('sheet');
   byId('report').showModal();

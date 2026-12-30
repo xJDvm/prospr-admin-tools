@@ -1,6 +1,7 @@
 /* global SPREADSHEET_URL */
 import { MAX_FILE_BYTES, readClientList } from './client-list.js';
-import { byId, element, plural } from './dom.js';
+import { byId, element } from './dom.js';
+import { t } from './i18n.js';
 
 /** El archivo se lee en el navegador: no se sube a ningún sitio. */
 export function setUpImportDialog({ getExistingIds, onAccept }) {
@@ -12,12 +13,12 @@ export function setUpImportDialog({ getExistingIds, onAccept }) {
 
   const show = (result) => {
     clients = result.clients;
-    byId('import-ready').textContent = clients.length ? `${plural(clients.length, 'client')} ready to add` : '';
+    byId('import-ready').textContent = clients.length ? t('readyToAdd', clients.length) : '';
     byId('import-problems').replaceChildren(...result.problems.map(({ line, text, problem }) => element('li', {},
-      element('strong', { text: `Line ${line}: ` }), `${problem} `, element('span', { className: 'muted', text }))));
+      element('strong', { text: t('line', line) }), ` ${t(problem)} `, element('span', { className: 'muted', text }))));
     byId('import-problems').hidden = !result.problems.length;
     byId('import-accept').disabled = !clients.length;
-    byId('import-accept').textContent = clients.length ? `Add ${plural(clients.length, 'client')}` : 'Add clients';
+    byId('import-accept').textContent = t('addClients', clients.length);
   };
   const read = (text) => show(readClientList(text, { urlPattern: SPREADSHEET_URL, existingIds: getExistingIds() }));
   const readFile = async (file) => {
@@ -25,7 +26,7 @@ export function setUpImportDialog({ getExistingIds, onAccept }) {
     pasted.value = '';
     byId('file-name').textContent = file.name;
     if (file.size > MAX_FILE_BYTES) {
-      show({ clients: [], problems: [{ line: 1, text: file.name, problem: 'The file is larger than 1 MB.' }] });
+      show({ clients: [], problems: [{ line: 1, text: file.name, problem: 'fileTooLarge' }] });
       return;
     }
     read(await file.text());

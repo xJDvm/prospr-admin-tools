@@ -7,8 +7,6 @@ export function element(tag, { className = '', text = '', ...properties } = {}, 
   return node;
 }
 
-export const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
-
 /** Pestañas con el patrón de teclado habitual: las flechas cambian de pestaña. */
 export function setUpTabs(names, onSelect = () => {}) {
   const select = (selected) => {

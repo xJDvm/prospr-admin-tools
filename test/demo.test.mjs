@@ -4,7 +4,8 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { readClientList } from '../demo/public/client-list.js';
 import { buildBudgetRows, createClients, createImportedClient } from '../demo/public/sample-data.js';
-import { nextRunDate, ordinal } from '../demo/public/schedule.js';
+import { nextRunDate } from '../demo/public/schedule.js';
+import { TRANSLATIONS } from '../demo/public/translations.js';
 import { DEMO_SOURCES } from '../scripts/build-demo.mjs';
 import { loadScripts, plain } from './load-script.mjs';
 
@@ -51,6 +52,23 @@ test('the template loads without problems', () => {
   ]);
 });
 
+test('the Spanish template loads without problems', () => {
+  const { clients, problems } = readList(readFileSync(new URL('../demo/public/client-list-template-es.csv', import.meta.url), 'utf8'));
+  assert.deepEqual(problems, []);
+  assert.deepEqual(clients.map((client) => client.details), ['Prefiere el correo en español', '', 'Clienta nueva; empezó en diciembre']);
+});
+
+test('both languages have every text that the page and its code use', () => {
+  const { en, es } = TRANSLATIONS;
+  assert.deepEqual(Object.keys(es), Object.keys(en));
+  Object.keys(en).forEach((key) => assert.equal(`${typeof es[key]} ${es[key].length > 0 && typeof es[key] === 'function' ? es[key].length : ''}`, `${typeof en[key]} ${typeof en[key] === 'function' ? en[key].length : ''}`, key));
+
+  const read = (file) => readFileSync(new URL(`../demo/public/${file}`, import.meta.url), 'utf8');
+  const inPage = [...read('index.html').matchAll(/data-(?:text|label|tip-text|link)="([^"]+)"/g)];
+  const inCode = ['app.js', 'import-dialog.js', 'report-dialog.js', 'i18n.js'].flatMap((file) => [...read(file).matchAll(/\bt\('([^']+)'/g)]);
+  [...inPage, ...inCode].forEach(([, key]) => assert.ok(Object.hasOwn(en, key), key));
+});
+
 test('a list accepts Spanish Excel files, other column orders and plain links', () => {
   const id = 'a'.repeat(24);
   assert.deepEqual(readList(`\uFEFFenlace;nombre\r\n${LINK}${id}/edit;Ana\r\n`).clients.map(({ name, spreadsheetId }) => [name, spreadsheetId]), [['Ana', id]]);
@@ -64,8 +82,7 @@ test('a list explains each row it cannot load and keeps the rest', () => {
   const { clients, problems } = readList(text, ['d'.repeat(24)]);
   assert.deepEqual(clients.map((client) => client.name), ['Two\nlines']);
   assert.deepEqual(problems.map(({ line, problem }) => [line, problem]), [
-    [4, 'The link is missing.'], [5, 'This is not a Google Sheets link.'],
-    [6, 'This spreadsheet is already in the list.'], [7, 'This spreadsheet is already in the list.'],
+    [4, 'missingLink'], [5, 'invalidLink'], [6, 'repeatedLink'], [7, 'repeatedLink'],
   ]);
 });
 
@@ -81,5 +98,4 @@ test('the next automatic run is this month until its day passes', () => {
   assert.deepEqual(next(11, 2, 3), [2026, 11, 3]);
   assert.deepEqual(next(11, 3, 3), [2026, 11, 3]);
   assert.deepEqual(next(11, 30, 3), [2027, 0, 3]);
-  assert.deepEqual([1, 2, 3, 11, 12, 13, 21, 28].map(ordinal), ['1st', '2nd', '3rd', '11th', '12th', '13th', '21st', '28th']);
 });

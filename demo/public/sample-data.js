@@ -79,7 +79,7 @@ export function createClients() {
 export function createImportedClient({ name, spreadsheetId, details }, position) {
   const { income, expenses, savings } = CLIENTS[position % SOUND_BUDGETS];
   return {
-    ...NEW_CLIENT, name: name || `Client ${position + 1}`, spreadsheetId, notes: details, income, expenses, savings, hasBorrowedFigures: true,
+    ...NEW_CLIENT, name, spreadsheetId, notes: details, income, expenses, savings, hasBorrowedFigures: true,
   };
 }
 

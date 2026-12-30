@@ -11,7 +11,7 @@ const HEADERS = {
 const DEFAULT_COLUMNS = { name: 0, url: 1, details: 2 };
 
 /**
- * Devuelve los clientes válidos y, aparte, las filas con problemas y su motivo.
+ * Devuelve los clientes válidos y, aparte, las filas con problemas y la clave de su motivo.
  * `urlPattern` es la misma expresión que usa el despliegue real para reconocer una hoja.
  */
 export function readClientList(text, { urlPattern, existingIds = [] }) {
@@ -27,7 +27,7 @@ export function readClientList(text, { urlPattern, existingIds = [] }) {
     const id = (url.match(urlPattern) || [])[1];
     const problem = findProblem({ url, id, seen, isFull: clients.length >= MAX_CLIENTS });
     if (problem) {
-      problems.push({ line, text: name || url || 'Empty name', problem });
+      problems.push({ line, text: name || url, problem });
       return;
     }
     seen.add(id);
@@ -37,10 +37,10 @@ export function readClientList(text, { urlPattern, existingIds = [] }) {
 }
 
 function findProblem({ url, id, seen, isFull }) {
-  if (!url) return 'The link is missing.';
-  if (!id) return 'This is not a Google Sheets link.';
-  if (seen.has(id)) return 'This spreadsheet is already in the list.';
-  return isFull ? `The demo accepts up to ${MAX_CLIENTS} clients at a time.` : '';
+  if (!url) return 'missingLink';
+  if (!id) return 'invalidLink';
+  if (seen.has(id)) return 'repeatedLink';
+  return isFull ? 'tooManyClients' : '';
 }
 
 function readRow(cells, columns) {

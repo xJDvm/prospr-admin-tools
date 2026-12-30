@@ -47,7 +47,9 @@ main { max-width: 1128px; margin: 0 auto; padding: 36px 24px 64px; }
 .text p, .text ul { margin: 12px 0 0; }
 .text ul { padding-left: 20px; }
 .text li { margin-top: 6px; }
-.heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.text hr { margin: 48px 0; border: 0; border-top: 1px solid var(--line); }
+.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+.heading .controls { gap: 0; }
 .footnote { margin-top: 20px; color: var(--muted); font-size: 0.8125rem; }
 
 button, select {
@@ -55,7 +57,7 @@ button, select {
   background: var(--surface); color: var(--ink); font: inherit; font-weight: 550; cursor: pointer;
 }
 select {
-  padding-right: 40px; appearance: none; background-repeat: no-repeat; background-position: right 14px center;
+  padding-right: 36px; appearance: none; background-repeat: no-repeat; background-position: right 14px center;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2358645e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 button { transition: background-color 140ms ease, border-color 140ms ease, transform 140ms var(--ease-out); }
@@ -89,7 +91,7 @@ main > .views { margin: 16px 0 24px; }
 .actions, .schedule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .actions .card { display: flex; flex-direction: column; gap: 6px; }
 .actions .controls { margin-top: auto; padding-top: 14px; }
-.month { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); }
+.month { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
 
 .list { margin-top: 20px; padding: 0; overflow: hidden; }
 .list > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 16px 24px; }
@@ -101,7 +103,7 @@ table { width: 100%; border-collapse: collapse; }
 .list tr > :first-child { padding-left: 24px; }
 .list tr > :last-child { padding-right: 24px; }
 .list thead th { padding-block: 10px; vertical-align: middle; background: #f9faf9; color: var(--muted); font-size: 0.8125rem; font-weight: 500; }
-.list thead th:first-child { width: 196px; }
+.list thead th:first-child { width: 212px; }
 .list thead .check, .list thead .info { vertical-align: middle; }
 .list tbody th { font-weight: 600; }
 .outcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
@@ -194,6 +196,7 @@ iframe { flex: 1; width: 100%; border: 0; }
 @media (max-width: 760px) {
   main { padding: 24px 16px 48px; }
   .notice { padding-inline: 16px; }
+  .heading .controls { margin-left: -16px; }
   .card { padding: 18px; }
   .card.list { padding: 0; }
   .actions, .schedule { gap: 14px; }

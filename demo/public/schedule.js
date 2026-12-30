@@ -6,8 +6,3 @@ export function nextRunDate(today, day) {
   const monthsAhead = today.getDate() <= day ? 0 : 1;
   return new Date(today.getFullYear(), today.getMonth() + monthsAhead, day);
 }
-
-export function ordinal(day) {
-  const isTeen = day >= 11 && day <= 13;
-  return `${day}${(!isTeen && { 1: 'st', 2: 'nd', 3: 'rd' }[day % 10]) || 'th'}`;
-}
