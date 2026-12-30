@@ -5,64 +5,123 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Client tools (demo)</title>
   <meta name="description" content="Demo of a panel to install the Admin menu and create monthly budget reports for a list of clients.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f3a5f'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230f6b4c'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <aside class="notice" aria-label="About this demo">
-    <p><strong>Demo.</strong> The clients are invented and nothing connects to Google. Reports and emails are built with the project's real code; deployments are simulated.</p>
+    <p><strong>Demo with invented clients.</strong> Nothing connects to Google. Reports and emails use the project's real code; deployments are simulated.</p>
     <a href="https://github.com/xJDvm/prospr-admin-tools">View the code</a>
   </aside>
 
-  <main>
+  <main class="app">
     <header class="heading">
       <h1>Client tools</h1>
       <button type="button" class="quiet" id="reset">Reset demo</button>
     </header>
 
-    <div class="toolbar">
-      <section aria-labelledby="deploy-title">
-        <h2 id="deploy-title">Admin menu</h2>
-        <div class="controls">
-          <button type="button" id="preview">Preview deployment</button>
-          <button type="button" class="primary" id="deploy">Deploy to clients</button>
-        </div>
-      </section>
-      <section aria-labelledby="reports-title">
-        <h2 id="reports-title">Monthly reports</h2>
-        <div class="controls">
-          <label class="visually-hidden" for="month">Month to report</label>
-          <select id="month"></select>
-          <button type="button" class="primary" id="run-reports">Run reports now</button>
-        </div>
+    <div class="views" role="tablist" aria-label="Sections">
+      <button type="button" role="tab" id="tab-clients" aria-controls="panel-clients">Clients</button>
+      <button type="button" role="tab" id="tab-schedule" aria-controls="panel-schedule">Automatic reports</button>
+    </div>
+
+    <div role="tabpanel" id="panel-clients" aria-labelledby="tab-clients">
+      <div class="actions">
+        <section class="card" aria-labelledby="deploy-title">
+          <h2 id="deploy-title">Admin menu</h2>
+          <p class="muted">Installs or updates the menu in <strong>every</strong> spreadsheet in the list.</p>
+          <div class="controls">
+            <button type="button" class="primary" id="deploy"></button>
+            <button type="button" id="preview">Preview</button>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="reports-title">
+          <h2 id="reports-title">Monthly reports <button type="button" class="info" aria-label="About Run now" data-tip="Run now creates the reports immediately, without waiting for the automatic day. It uses the same checkboxes as the automatic reports and saves each email as a draft.">?</button></h2>
+          <p class="muted" id="run-scope"></p>
+          <div class="controls">
+            <button type="button" class="primary" id="run-reports" aria-describedby="run-scope"></button>
+            <label class="month">for <select id="month" aria-label="Month to report"></select></label>
+          </div>
+        </section>
+      </div>
+
+      <section class="card list" aria-labelledby="list-title">
+        <header>
+          <h2 id="list-title"></h2>
+          <p class="summary" id="summary" role="status"></p>
+          <button type="button" id="open-import">Load client list</button>
+        </header>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">
+                <label class="check"><input type="checkbox" id="check-all"><span>Monthly report</span></label>
+                <button type="button" class="info" aria-label="About Monthly report" data-tip="Check the clients that should get a report. The checked ones are included both on the automatic day and when you press Run now.">?</button>
+              </th>
+              <th scope="col">Client</th>
+              <th scope="col">Admin menu</th>
+              <th scope="col">Last report</th>
+            </tr>
+          </thead>
+          <tbody id="clients"></tbody>
+        </table>
       </section>
     </div>
 
-    <p class="summary" id="summary" role="status"></p>
+    <div role="tabpanel" id="panel-schedule" aria-labelledby="tab-schedule" hidden>
+      <div class="schedule">
+        <section class="card" aria-labelledby="day-title">
+          <h2 id="day-title">Day of the month <button type="button" class="info" aria-label="About the day" data-tip="Waiting a few days lets the last bank movements of the month arrive before the report is created.">?</button></h2>
+          <p class="muted">Each report covers the previous month.</p>
+          <div class="days" id="days" role="radiogroup" aria-labelledby="day-title"></div>
+          <p class="muted">Days 29 to 31 are left out because some months do not have them.</p>
+        </section>
+        <section class="card next" aria-labelledby="next-title">
+          <h2 id="next-title">Next automatic run <button type="button" class="info" aria-label="About the automatic run" data-tip="It runs once for each checked client. If one fails, the others continue and that client is tried again the next day.">?</button></h2>
+          <p class="date" id="next-date" role="status"></p>
+          <p id="next-scope"></p>
+          <ul class="names" id="next-clients"></ul>
+          <button type="button" id="edit-clients">Choose clients</button>
+          <p class="muted">Emails are saved as Gmail drafts. Nothing is sent automatically.</p>
+        </section>
+      </div>
+      <p class="footnote">This page does not schedule anything. In the Google Sheets version, the day is a setting in the code and starts on day <span id="real-day"></span>.</p>
+    </div>
 
-    <table>
-      <caption class="visually-hidden">Clients</caption>
-      <thead>
-        <tr>
-          <th scope="col">Client</th>
-          <th scope="col">Admin menu</th>
-          <th scope="col">Last run</th>
-          <th scope="col">Automatic report</th>
-          <th scope="col">Last report</th>
-        </tr>
-      </thead>
-      <tbody id="clients"></tbody>
-    </table>
-    <p class="footnote" id="schedule"></p>
     <p class="footnote"><a href="privacy">Privacy</a></p>
   </main>
 
-  <dialog id="confirm" class="confirm" aria-labelledby="confirm-text">
+  <dialog id="confirm" class="small" aria-labelledby="confirm-title">
     <form method="dialog">
-      <p id="confirm-text"></p>
-      <div class="controls">
+      <h2 id="confirm-title"></h2>
+      <p class="muted">Clients that already have this version are left as they are.</p>
+      <div class="controls end">
         <button value="cancel">Cancel</button>
         <button value="accept" class="primary">Deploy</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import" class="import" aria-labelledby="import-title">
+    <form method="dialog">
+      <h2 id="import-title">Load client list</h2>
+      <p class="muted">Use a CSV file with <strong>name</strong>, <strong>link</strong> and <strong>details</strong> (optional). <a href="client-list-template.csv" download>Download the template</a></p>
+      <label class="drop" id="drop-zone">
+        <input type="file" id="import-file" accept=".csv,text/csv,text/plain">
+        <span><strong>Choose a CSV file</strong> or drop it here</span>
+        <span class="muted" id="file-name"></span>
+      </label>
+      <label class="field">Or paste the links, one per line
+        <textarea id="import-text" rows="3" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/..."></textarea>
+      </label>
+      <div role="status">
+        <p class="ready" id="import-ready"></p>
+        <ul class="problems" id="import-problems" hidden></ul>
+      </div>
+      <p class="muted">The list is read in your browser and is not uploaded. New clients use sample figures.</p>
+      <div class="controls end">
+        <button value="cancel">Cancel</button>
+        <button value="accept" class="primary" id="import-accept">Add clients</button>
       </div>
     </form>
   </dialog>
@@ -75,7 +134,7 @@
       </div>
       <button type="button" class="quiet" id="close-report">Close</button>
     </header>
-    <div class="tabs" role="tablist" aria-label="Report views">
+    <div class="views" role="tablist" aria-label="Report views">
       <button type="button" role="tab" id="tab-sheet" aria-controls="panel-sheet">Report tab</button>
       <button type="button" role="tab" id="tab-email" aria-controls="panel-email">Email draft</button>
     </div>

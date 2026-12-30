@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { buildBudgetRows, createClients } from '../demo/public/sample-data.js';
+import vm from 'node:vm';
+import { readClientList } from '../demo/public/client-list.js';
+import { buildBudgetRows, createClients, createImportedClient } from '../demo/public/sample-data.js';
+import { nextRunDate, ordinal } from '../demo/public/schedule.js';
 import { DEMO_SOURCES } from '../scripts/build-demo.mjs';
 import { loadScripts, plain } from './load-script.mjs';
 
@@ -33,4 +36,50 @@ test('the page loads the same source files that the build copies', () => {
   const loaded = [...html.matchAll(/src="source\/([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(loaded, DEMO_SOURCES);
   DEMO_SOURCES.forEach((file) => assert.ok(existsSync(new URL(`../demo/public/source/${file}`, import.meta.url)), file));
+});
+
+const LINK = 'https://docs.google.com/spreadsheets/d/';
+const urlPattern = vm.runInContext('SPREADSHEET_URL', app);
+const readList = (text, existingIds) => readClientList(text, { urlPattern, existingIds });
+
+test('the template loads without problems', () => {
+  const template = readFileSync(new URL('../demo/public/client-list-template.csv', import.meta.url), 'utf8');
+  const { clients, problems } = readList(template);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(clients.map(({ name, details }) => [name, details]), [
+    ['Garcia Family', 'Prefers email in Spanish'], ['Northside Studio', ''], ['Lee, Amara', 'New client, started in December'],
+  ]);
+});
+
+test('a list accepts Spanish Excel files, other column orders and plain links', () => {
+  const id = 'a'.repeat(24);
+  assert.deepEqual(readList(`\uFEFFenlace;nombre\r\n${LINK}${id}/edit;Ana\r\n`).clients.map(({ name, spreadsheetId }) => [name, spreadsheetId]), [['Ana', id]]);
+  assert.equal(readList(`${LINK}${id}/edit\n\n${LINK}${'b'.repeat(24)}/edit?gid=0\n`).clients.length, 2);
+  assert.equal(readList(`Ana,${LINK}${id}`).clients[0].name, 'Ana');
+});
+
+test('a list explains each row it cannot load and keeps the rest', () => {
+  const id = 'c'.repeat(24);
+  const text = `name,link\n"Two\nlines",${LINK}${id}\nNo link,\nOther site,https://example.com/a\nRepeated,${LINK}${id}/edit\nKnown,${LINK}${'d'.repeat(24)}`;
+  const { clients, problems } = readList(text, ['d'.repeat(24)]);
+  assert.deepEqual(clients.map((client) => client.name), ['Two\nlines']);
+  assert.deepEqual(problems.map(({ line, problem }) => [line, problem]), [
+    [4, 'The link is missing.'], [5, 'This is not a Google Sheets link.'],
+    [6, 'This spreadsheet is already in the list.'], [7, 'This spreadsheet is already in the list.'],
+  ]);
+});
+
+test('every imported client gets a report from the real code', () => {
+  for (let position = 0; position < 6; position += 1) {
+    const client = createImportedClient({ name: '', spreadsheetId: 'x', details: '' }, position);
+    assert.ok(reportFor(client, 11).categories.length, `position ${position}`);
+  }
+});
+
+test('the next automatic run is this month until its day passes', () => {
+  const next = (month, date, day) => { const run = nextRunDate(new Date(2026, month, date), day); return [run.getFullYear(), run.getMonth(), run.getDate()]; };
+  assert.deepEqual(next(11, 2, 3), [2026, 11, 3]);
+  assert.deepEqual(next(11, 3, 3), [2026, 11, 3]);
+  assert.deepEqual(next(11, 30, 3), [2027, 0, 3]);
+  assert.deepEqual([1, 2, 3, 11, 12, 13, 21, 28].map(ordinal), ['1st', '2nd', '3rd', '11th', '12th', '13th', '21st', '28th']);
 });

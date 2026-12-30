@@ -1,5 +1,7 @@
 /** Clientes y cifras inventados. Cada concepto trae el gasto real de tres meses, que se van alternando. */
 const LATEST_VERSION = '5';
+/** Los primeros ejemplos no tienen errores en sus celdas. */
+const SOUND_BUDGETS = 3;
 
 const CLIENTS = [
   {
@@ -67,10 +69,18 @@ const CLIENTS = [
   },
 ];
 
+const NEW_CLIENT = { email: '', notes: '', installedVersion: '', hasEditAccess: true, wantsReport: false, status: '', details: '', lastRun: null, report: null };
+
 export function createClients() {
-  return CLIENTS.map((client, index) => ({
-    hasEditAccess: true, ...client, id: index + 1, status: '', details: '', lastRun: null, report: null,
-  }));
+  return CLIENTS.map((client, index) => ({ ...NEW_CLIENT, ...client, spreadsheetId: `sample-${index + 1}` }));
+}
+
+/** Los clientes importados no se leen de Google: toman prestadas las cifras de un ejemplo. */
+export function createImportedClient({ name, spreadsheetId, details }, position) {
+  const { income, expenses, savings } = CLIENTS[position % SOUND_BUDGETS];
+  return {
+    ...NEW_CLIENT, name: name || `Client ${position + 1}`, spreadsheetId, notes: details, income, expenses, savings, hasBorrowedFigures: true,
+  };
 }
 
 /** Devuelve las filas como las lee Apps Script de la pestaña "Monthly Budget". */
