@@ -1,0 +1,43 @@
+/** Small client for the Apps Script API. */
+const SCRIPT_API_URL = 'https://script.googleapis.com/v1/projects';
+
+function createBoundProject_(title, spreadsheetId) {
+  return callScriptApi_('post', '', { title, parentId: spreadsheetId }).scriptId;
+}
+
+function getProjectFiles_(scriptId) {
+  return callScriptApi_('get', `/${scriptId}/content`).files || [];
+}
+
+function updateProjectFiles_(scriptId, files) {
+  callScriptApi_('put', `/${scriptId}/content`, { files });
+}
+
+function callScriptApi_(method, path, payload) {
+  const options = {
+    method,
+    contentType: 'application/json',
+    headers: { Authorization: `Bearer ${ScriptApp.getOAuthToken()}` },
+    muteHttpExceptions: true,
+  };
+  if (payload) options.payload = JSON.stringify(payload);
+
+  // Creating a project is not safe to repeat, so only the other calls are retried.
+  const maxAttempts = method === 'post' ? 1 : 3;
+  for (let attempt = 1; ; attempt += 1) {
+    const response = UrlFetchApp.fetch(SCRIPT_API_URL + path, options);
+    const status = response.getResponseCode();
+    if (status < 300) return JSON.parse(response.getContentText());
+    const canRetry = (status === 429 || status >= 500) && attempt < maxAttempts;
+    if (!canRetry) throw new Error(`Apps Script API error ${status}: ${readApiError_(response.getContentText())}`);
+    Utilities.sleep(1000 * 2 ** attempt);
+  }
+}
+
+function readApiError_(body) {
+  try {
+    return JSON.parse(body).error.message;
+  } catch (error) {
+    return 'unexpected response';
+  }
+}
