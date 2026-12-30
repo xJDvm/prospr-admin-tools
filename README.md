@@ -45,6 +45,17 @@ The start day and the hour are in `deployer/Config.js`.
 | Whoever sets up the registry or deploys | Edit access to the registry and to each client spreadsheet (being the owner is not required), and view access to the library |
 | Whoever opens the Admin menu | Edit access to the spreadsheet and view access to the library. Without the library, the menu does not appear |
 
+### Who should own what
+
+For this evaluation, the library can be viewed by anyone with the link, so reviewers can use the menu without asking for access. It contains only the code in this repository: no `ProsprScript` code, client data or admin code.
+
+In production, the library, the registry and the Google Cloud project should belong to a company account, and the library should be shared only with the advisors or the company domain. Whoever cannot view the library does not see the Admin menu.
+
+| The spreadsheet belongs to | What changes |
+| --- | --- |
+| The company | The company controls the file and the script inside it. If the client only needs to look, give them view access |
+| The client | The company needs edit access, and the client can remove it, change the script or delete it. Create the reports from the registry instead of the menu |
+
 ### The Google permission screen
 
 - It appears the first time each person uses the menu in each spreadsheet, and the first time they use the registry. **Check every box.** If one is missing, the script asks again before doing anything.
