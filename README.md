@@ -48,7 +48,7 @@ The start day and the hour are in `deployer/Config.js`.
 ### The Google permission screen
 
 - It appears the first time each person uses the menu in each spreadsheet, and the first time they use the registry. **Check every box.** If one is missing, the script asks again before doing anything.
-- It opens in a new window. If the browser blocks it, Google Sheets only shows "Something went wrong": allow pop-ups for `docs.google.com` and try again.
+- It opens in a new window. If the browser blocks it, Google Sheets only shows a generic error that asks to reload: allow pop-ups for `docs.google.com` and try again.
 - It may say that Google has not verified the app. This is normal for an internal script that has not gone through Google's review.
 - It shows the **owner of the spreadsheet** as the developer, because a script inside a spreadsheet belongs to its owner. If the client owns the file, the client's email appears there.
 - Anyone who can edit a spreadsheet can also change the script inside it, and that script runs with the permissions of whoever opens the menu, including Gmail. If clients can edit their file, prefer the reports from the registry: that code stays under the company's control.
