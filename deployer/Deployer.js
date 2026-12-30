@@ -2,14 +2,17 @@
  * Instala o actualiza el menú Admin en muchas hojas de clientes.
  *
  * Google no permite averiguar qué scripts tiene ya una hoja. Por eso cada cliente
- * recibe un proyecto aparte, "Prospr Admin Tools", cuyo ID se guarda en la lista.
+ * recibe un proyecto aparte, "Prospr Admin Tools", cuyo ID se guarda en la lista y en
+ * la propia hoja. Si se borra la fila y se vuelve a añadir, se reutiliza el proyecto.
  * El código que el cliente ya tuviera no se modifica nunca.
  */
 function previewDeployment() {
+  requirePermissions_();
   runDeployment_(true);
 }
 
 function deployToClients() {
+  requirePermissions_();
   const ui = SpreadsheetApp.getUi();
   const { version } = DEPLOY_CONFIG.library;
   const answer = ui.alert('Deploy to clients', `Install library version ${version} in every client of the list?`, ui.ButtonSet.YES_NO);
@@ -54,18 +57,35 @@ function tryDeployClient_(sheet, client, files, isPreview) {
 
 /** @returns {{status: string, details: string}} */
 function deployClient_({ spreadsheetId, scriptId, files, isPreview, saveScriptId }) {
-  const spreadsheetName = SpreadsheetApp.openById(spreadsheetId).getName();
-  if (scriptId && haveSameContent_(getProjectFiles_(scriptId), files)) {
-    return { status: 'Up to date', details: spreadsheetName };
-  }
-  if (isPreview) return { status: scriptId ? 'Will update' : 'Will install', details: spreadsheetName };
+  const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  const details = spreadsheet.getName();
+  const installedId = scriptId || findInstalledProject_(spreadsheet);
+  const isCurrent = Boolean(installedId) && haveSameContent_(getProjectFiles_(installedId), files);
+  if (isPreview && !isCurrent) return { status: installedId ? 'Will update' : 'Will install', details };
+  if (isPreview) return { status: 'Up to date', details };
 
-  let targetId = scriptId;
-  if (!targetId) {
-    targetId = createBoundProject_(DEPLOY_CONFIG.projectTitle, spreadsheetId);
-    // Se guarda antes de subir el código: si la subida falla, se reutiliza este proyecto.
-    saveScriptId(targetId);
-  }
+  const targetId = installedId || createBoundProject_(DEPLOY_CONFIG.projectTitle, spreadsheetId);
+  // Se guarda antes de subir el código: si la subida falla, se reutiliza este proyecto.
+  if (!scriptId) saveScriptId(targetId);
+  rememberProject_(spreadsheet, targetId);
+  if (isCurrent) return { status: 'Up to date', details };
   updateProjectFiles_(targetId, files);
-  return { status: scriptId ? 'Updated' : 'Installed', details: spreadsheetName };
+  return { status: installedId ? 'Updated' : 'Installed', details };
+}
+
+/** Una copia de la hoja hereda el dato del original, así que se comprueba a qué hoja pertenece. */
+function findInstalledProject_(spreadsheet) {
+  const savedIds = findProjectMetadata_(spreadsheet).map((metadata) => metadata.getValue());
+  return savedIds.find((id) => getProjectParentId_(id) === spreadsheet.getId()) || '';
+}
+
+function rememberProject_(spreadsheet, scriptId) {
+  const saved = findProjectMetadata_(spreadsheet);
+  if (saved.length === 1 && saved[0].getValue() === scriptId) return;
+  saved.forEach((metadata) => metadata.remove());
+  spreadsheet.addDeveloperMetadata(DEPLOY_CONFIG.metadataKey, scriptId);
+}
+
+function findProjectMetadata_(spreadsheet) {
+  return spreadsheet.getDeveloperMetadata().filter((metadata) => metadata.getKey() === DEPLOY_CONFIG.metadataKey);
 }

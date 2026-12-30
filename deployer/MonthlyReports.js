@@ -9,6 +9,7 @@ const REPORT_TRIGGER = 'runScheduledReports';
 const MONTH_NAMES = Object.freeze(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
 
 function turnOnMonthlyReports() {
+  requirePermissions_();
   removeReportTriggers_();
   ScriptApp.newTrigger(REPORT_TRIGGER).timeBased().everyDays(1).atHour(REPORT_CONFIG.hour).create();
   SpreadsheetApp.getUi().alert(
@@ -18,11 +19,13 @@ function turnOnMonthlyReports() {
 }
 
 function turnOffMonthlyReports() {
+  requirePermissions_();
   removeReportTriggers_();
   SpreadsheetApp.getUi().alert('Monthly reports are off. If another person turned them on, that person must turn them off.');
 }
 
 function runReportsNow() {
+  requirePermissions_();
   const ui = SpreadsheetApp.getUi();
   const lastMonth = previousPeriod_(new Date());
   const answer = ui.prompt('Run monthly reports', `Month to report, as YYYY-MM (blank for ${lastMonth.key}):`, ui.ButtonSet.OK_CANCEL);

@@ -5,6 +5,16 @@ function createBoundProject_(title, spreadsheetId) {
   return callScriptApi_('post', '', { title, parentId: spreadsheetId }).scriptId;
 }
 
+/** Devuelve la hoja a la que pertenece el proyecto, o vacío si ya no existe. */
+function getProjectParentId_(scriptId) {
+  try {
+    return callScriptApi_('get', `/${scriptId}`).parentId || '';
+  } catch (error) {
+    if (error.httpStatus === 404) return '';
+    throw error;
+  }
+}
+
 function getProjectFiles_(scriptId) {
   return callScriptApi_('get', `/${scriptId}/content`).files || [];
 }
@@ -29,7 +39,10 @@ function callScriptApi_(method, path, payload) {
     const status = response.getResponseCode();
     if (status < 300) return JSON.parse(response.getContentText());
     const canRetry = (status === 429 || status >= 500) && attempt < maxAttempts;
-    if (!canRetry) throw new Error(`Apps Script API error ${status}: ${readApiError_(response.getContentText())}`);
+    if (!canRetry) {
+      const error = new Error(`Apps Script API error ${status}: ${readApiError_(response.getContentText())}`);
+      throw Object.assign(error, { httpStatus: status });
+    }
     Utilities.sleep(1000 * 2 ** attempt);
   }
 }

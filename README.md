@@ -20,7 +20,7 @@ The PROSPR template already calls a central library (`ProsprScript`) from thin c
 - **A category is flagged** when it differs by at least 15% and $50. Both limits are in `library/Config.js`.
 - **Drivers** are the items that moved in the same direction as their category and also reach both limits.
 - **Emails are only drafts.** They are never sent by the script.
-- **The deployer creates a separate project in each spreadsheet**, because Google has no way to list the scripts a spreadsheet already has. The project ID is saved in the registry, so running it again updates that project instead of creating another.
+- **The deployer creates a separate project in each spreadsheet**, because Google has no way to list the scripts a spreadsheet already has. The project ID is saved in the registry and in the spreadsheet itself, so running it again updates that project instead of creating another, even if the row was deleted and added again.
 
 ## Automatic monthly reports
 
@@ -46,11 +46,18 @@ The start day and the hour are in `deployer/Config.js`.
 | Whoever deploys or turns on the reports | Edit access to the registry and to each client spreadsheet (being the owner is not required), and view access to the library |
 | Whoever opens the Admin menu | Edit access to the spreadsheet and view access to the library. Without the library, the menu does not appear |
 
+### The Google permission screen
+
+- It appears the first time each person uses the menu in each spreadsheet, and the first time they use the registry. **Check every box.** If one is missing, the script asks again before doing anything.
+- It may say that Google has not verified the app. This is normal for an internal script that has not gone through Google's review.
+- It shows the **owner of the spreadsheet** as the developer, because a script inside a spreadsheet belongs to its owner. If the client owns the file, the client's email appears there.
+- Anyone who can edit a spreadsheet can also change the script inside it, and that script runs with the permissions of whoever opens the menu, including Gmail. If clients can edit their file, prefer the reports from the registry: that code stays under the company's control.
+
 ## Known limits
 
 - The admin code prevents accidental use. It is not strong security: anyone who can edit a spreadsheet can also read its data and add their own scripts.
 - `GmailApp` requires the broad Gmail permission, even though the script only creates drafts.
-- Each user must authorize the script the first time they use it in a spreadsheet.
+- Copying a spreadsheet also copies its scripts. Create new clients from a template without the Admin menu; otherwise the copy gets a second installation.
 - With an **External** consent screen in testing, Google authorizations expire after 7 days, which stops the automatic reports. Use an **Internal** one (Google Workspace) in production.
 - Installing takes about 15 seconds per client, and Google stops a script after 6 minutes. Longer lists need several runs: the rest is marked as Pending and goes first next time.
 - A category that stays within the limits is not flagged, even if its items cancel each other out.

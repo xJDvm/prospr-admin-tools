@@ -117,3 +117,19 @@ test('every menu function of the registry exists', () => {
   const { registry } = loadRegistry({ values: [], today: new Date() });
   ['turnOnMonthlyReports', 'turnOffMonthlyReports', 'runReportsNow', 'setUpRegistry'].forEach((name) => assert.equal(typeof registry[name], 'function'));
 });
+
+test('checkboxes appear only next to a client and keep their value', () => {
+  const { registry } = loadRegistry({ values: [], today: new Date() });
+  registry.SpreadsheetApp.newDataValidation = () => ({ requireCheckbox: () => ({ build: () => 'checkbox' }) });
+  const result = {};
+  const columns = { 1: [['Ana'], [''], ['Luis']], 7: [[true], [false], ['']] };
+  registry.refreshCheckboxes_({
+    getMaxRows: () => 4,
+    getRange: (row, column) => ({
+      getValues: () => columns[column],
+      setDataValidations: (rules) => { result.rules = plain(rules); },
+      setValues: (values) => { result.values = plain(values); },
+    }),
+  });
+  assert.deepEqual(result, { rules: [['checkbox'], [null], ['checkbox']], values: [[true], [''], [false]] });
+});

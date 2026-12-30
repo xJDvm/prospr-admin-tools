@@ -13,6 +13,8 @@ function onOpen() {
  * la HTML se ejecuta con la cuenta principal del navegador, no con la de la hoja.
  */
 function unlock() {
+  // Google deja aprobar solo una parte de los permisos: si falta alguno, se vuelve a pedir.
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   const ui = SpreadsheetApp.getUi();
   const answer = ui.prompt('Admin access', 'Admin code:', ui.ButtonSet.OK_CANCEL);
   if (answer.getSelectedButton() !== ui.Button.OK) return;

@@ -2,9 +2,10 @@ const DEPLOY_CONFIG = Object.freeze({
   library: Object.freeze({
     symbol: 'ProsprAdmin',
     id: '11e1pTuYighRGiXEVIF2gGulfGyHP8gagYEYd1xpTe9YHQ5kxEorzc75W',
-    version: '4',
+    version: '5',
   }),
   projectTitle: 'Prospr Admin Tools',
+  metadataKey: 'prosprAdminScriptId',
   registrySheet: 'Clients',
   // Apps Script corta a los 6 minutos. Parar antes deja cada fila con un estado claro.
   maxRunMs: 5 * 60 * 1000,

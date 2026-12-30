@@ -14,16 +14,42 @@ function onOpen() {
     .addToUi();
 }
 
+/** Añade o quita la casilla en cuanto se escribe o se borra el nombre de un cliente. */
+function onEdit(event) {
+  const { range } = event;
+  const sheet = range.getSheet();
+  if (sheet.getName() === DEPLOY_CONFIG.registrySheet && range.getColumn() === REGISTRY_COLUMNS.client) refreshCheckboxes_(sheet);
+}
+
+/**
+ * Google deja aprobar solo una parte de los permisos. Si falta alguno, se detiene y
+ * los vuelve a pedir, en lugar de fallar a mitad del proceso.
+ */
+function requirePermissions_() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+}
+
 /** Prepara la pestaña. Se puede repetir: no borra clientes ni cambia las casillas. */
 function setUpRegistry() {
+  requirePermissions_();
   const spreadsheet = SpreadsheetApp.getActive();
   const sheet = spreadsheet.getSheetByName(DEPLOY_CONFIG.registrySheet) || spreadsheet.insertSheet(DEPLOY_CONFIG.registrySheet);
   sheet.getRange(1, 1, 1, REGISTRY_HEADERS.length).setValues([REGISTRY_HEADERS.slice()]).setFontWeight('bold');
   sheet.setFrozenRows(1);
   REGISTRY_WIDTHS.forEach((width, index) => sheet.setColumnWidth(index + 1, width));
-  // insertCheckboxes() desmarcaría las casillas; la validación conserva su valor.
-  const checkbox = SpreadsheetApp.newDataValidation().requireCheckbox().build();
-  sheet.getRange(2, REGISTRY_COLUMNS.monthlyReport, sheet.getMaxRows() - 1, 1).setDataValidation(checkbox);
+  refreshCheckboxes_(sheet);
+}
+
+/** Deja casilla solo en las filas con cliente, y conserva las que ya estaban marcadas. */
+function refreshCheckboxes_(sheet) {
+  const rowCount = sheet.getMaxRows() - 1;
+  const names = sheet.getRange(2, REGISTRY_COLUMNS.client, rowCount, 1).getValues();
+  const checkboxes = sheet.getRange(2, REGISTRY_COLUMNS.monthlyReport, rowCount, 1);
+  const current = checkboxes.getValues();
+  const rule = SpreadsheetApp.newDataValidation().requireCheckbox().build();
+  const hasClient = names.map(([name]) => String(name).trim() !== '');
+  checkboxes.setDataValidations(hasClient.map((isClient) => [isClient ? rule : null]));
+  checkboxes.setValues(hasClient.map((isClient, index) => [isClient ? current[index][0] === true : '']));
 }
 
 /** El bloqueo evita que dos personas procesen la misma lista a la vez. */

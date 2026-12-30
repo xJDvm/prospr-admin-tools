@@ -7,15 +7,27 @@ const SPREADSHEET_ID = 'a'.repeat(30);
 let calls;
 let remoteFiles;
 let failUpload;
+let metadata;
+let parentId;
 let deployer;
 
 beforeEach(() => {
   calls = [];
   remoteFiles = [];
   failUpload = false;
+  metadata = [];
+  parentId = SPREADSHEET_ID;
   const respond = (code, body) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(body) });
   deployer = loadScripts(['Config', 'Registry', 'ScriptApi', 'ProjectFiles', 'Deployer'].map((name) => `deployer/${name}.js`), {
-    SpreadsheetApp: { openById: () => ({ getName: () => 'Client plan' }) },
+    SpreadsheetApp: { openById: () => ({
+      getName: () => 'Client plan',
+      getId: () => SPREADSHEET_ID,
+      getDeveloperMetadata: () => metadata,
+      addDeveloperMetadata: (key, value) => {
+        const entry = { getKey: () => key, getValue: () => value, remove: () => { metadata = metadata.filter((item) => item !== entry); } };
+        metadata = [...metadata, entry];
+      },
+    }) },
     ScriptApp: { getOAuthToken: () => 'token' },
     Utilities: { sleep: () => {} },
     HtmlService: { createTemplateFromFile: (name) => ({
@@ -24,6 +36,7 @@ beforeEach(() => {
     UrlFetchApp: { fetch: (url, options) => {
       calls.push(options.method);
       if (options.method === 'post') return respond(200, { scriptId: 'new-script' });
+      if (options.method === 'get' && !url.endsWith('/content')) return parentId ? respond(200, { parentId }) : respond(404, {});
       if (options.method === 'get') return respond(200, { files: remoteFiles });
       if (failUpload) return respond(403, { error: { message: 'denied' } });
       remoteFiles = JSON.parse(options.payload).files;
@@ -54,6 +67,23 @@ test('saves the new project ID even when the upload fails', () => {
   let savedId;
   assert.throws(() => deploy({ saveScriptId: (id) => { savedId = id; } }), /403: denied/);
   assert.equal(savedId, 'new-script');
+});
+
+test('reuses the project when the row was deleted and added again', () => {
+  deploy();
+  let savedId;
+  assert.equal(deploy({ isPreview: true }).status, 'Up to date');
+  assert.equal(deploy({ saveScriptId: (id) => { savedId = id; } }).status, 'Up to date');
+  assert.equal(savedId, 'new-script');
+  assert.equal(calls.filter((method) => method === 'post').length, 1);
+});
+
+test('installs again when the saved project was deleted or belongs to another spreadsheet', () => {
+  for (const parent of ['', 'b'.repeat(30)]) {
+    metadata = [{ getKey: () => 'prosprAdminScriptId', getValue: () => 'old-script', remove: () => {} }];
+    parentId = parent;
+    assert.equal(deploy({ isPreview: true }).status, 'Will install');
+  }
 });
 
 test('links the shared library at a fixed version', () => {
