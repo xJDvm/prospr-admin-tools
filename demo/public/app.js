@@ -1,6 +1,6 @@
 /* global DEPLOY_CONFIG, REPORT_CONFIG, previousPeriod_, parseBudget_, buildReport_, assertValidRecipient_ */
 import { byId, element, setUpTabs } from './dom.js';
-import { richText, t, toggleLanguage, translatePage } from './i18n.js';
+import { richText, setLanguage, t, translatePage } from './i18n.js';
 import { setUpImportDialog } from './import-dialog.js';
 import { openReport } from './report-dialog.js';
 import { buildBudgetRows, createClients, createImportedClient } from './sample-data.js';
@@ -243,10 +243,12 @@ byId('edit-clients').onclick = () => {
   byId('tab-clients').focus();
 };
 byId('reset').onclick = reset;
-byId('language').onclick = () => {
-  toggleLanguage();
-  renderLanguage();
-};
+document.querySelectorAll('[data-language]').forEach((button) => {
+  button.onclick = () => {
+    setLanguage(button.dataset.language);
+    renderLanguage();
+  };
+});
 
 setUpImportDialog({ getExistingIds: () => clients.map((client) => client.spreadsheetId), onAccept: addClients });
 setUpTooltips();

@@ -16,8 +16,8 @@ export function t(key, ...values) {
   return typeof text === 'function' ? text(...values) : text;
 }
 
-export function toggleLanguage() {
-  language = language === 'es' ? 'en' : 'es';
+export function setLanguage(selected) {
+  language = selected;
   const url = new URL(window.location.href);
   url.searchParams.set(PARAMETER, language);
   window.history.replaceState(null, '', url);
@@ -35,5 +35,6 @@ export function translatePage() {
   document.querySelectorAll('[data-text]').forEach((node) => node.replaceChildren(...richText(t(node.dataset.text))));
   document.querySelectorAll('[data-label]').forEach((node) => node.setAttribute('aria-label', t(node.dataset.label)));
   document.querySelectorAll('[data-tip-text]').forEach((node) => { node.dataset.tip = t(node.dataset.tipText); });
+  document.querySelectorAll('[data-language]').forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.language === language)));
   document.querySelectorAll('[data-link]').forEach((node) => { node.href = t(node.dataset.link); });
 }

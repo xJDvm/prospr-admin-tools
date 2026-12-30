@@ -18,7 +18,10 @@
     <header class="heading">
       <h1 data-text="title"></h1>
       <div class="controls">
-        <button type="button" class="quiet" id="language" data-text="otherLanguage"></button>
+        <div class="languages" role="group" data-label="language">
+          <button type="button" lang="en" data-language="en">English</button>
+          <button type="button" lang="es" data-language="es">Español</button>
+        </div>
         <button type="button" class="quiet" id="reset" data-text="reset"></button>
       </div>
     </header>

@@ -3,7 +3,7 @@ export const TRANSLATIONS = {
   en: {
     locale: 'en-US',
     pageTitle: 'Client tools (demo)',
-    otherLanguage: 'Español',
+    language: 'Language',
     noticeLabel: 'About this demo',
     notice: "**Demo with invented clients.** Nothing connects to Google. Reports and emails use the project's real code; deployments are simulated.",
     viewCode: 'View the code',
@@ -107,7 +107,7 @@ export const TRANSLATIONS = {
   es: {
     locale: 'es-ES',
     pageTitle: 'Herramientas de clientes (demo)',
-    otherLanguage: 'English',
+    language: 'Idioma',
     noticeLabel: 'Sobre esta demo',
     notice: '**Demo con clientes inventados.** Nada se conecta a Google. Los reportes y correos usan el código real del proyecto; los despliegues son simulados.',
     viewCode: 'Ver el código',
