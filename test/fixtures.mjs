@@ -1,0 +1,33 @@
+const row = (section, category, item, planned = '', actual = '') => [section, category, item, planned, '', actual];
+
+// Invented figures with the same layout as the "Monthly Budget" tab.
+export const budgetRows = () => [
+  row('', '', '', 'Month'),
+  row('', 'Monthly Budget ', '', 'Budget', 'Actual '),
+  row('Income', '', ''),
+  row('', 'Person 1', ''),
+  row('', '', 'Salary', 5000, 4000),
+  row('', 'Total Person 1', '', 5000, 4000),
+  row('Total Income', '', '', 5000, 4000),
+  row('Expenses & Debt Service', '', ''),
+  row('', 'Shelter', ''),
+  row('', '', 'Mortgage', 1500, 1500),
+  row('', '', 'Landscaping', 1000, 2000),
+  row('', '', 'Repairs', 500, 100),
+  row('', 'Total Shelter', '', 3000, 3600),
+  row('', 'Food & Supplies', ''),
+  row('', '', 'Grocery', 800, 820),
+  row('', 'Total Food & Supplies', '', 800, 820),
+  row('', 'Holiday', ''),
+  row('', '', 'Trips', '', ''),
+  row('', 'Total Holiday', '', 0, 0),
+  row('', 'Other Expenses', ''),
+  row('', '', '=Gifts', '', 90),
+  row('', 'Total Other Expenses', '', 0, 90),
+  row('Total Expenses', '', '', 3800, 4510),
+  row('', 'Savings', ''),
+  row('', '', 'Emergency', 500, 100),
+  row('', 'Total Savings', '', 500, 100),
+  row('Total Expenses & Debt Repayment & Savings', '', '', 4300, 4610),
+  row('Cash Flow Position', '', '', 700, -610),
+];

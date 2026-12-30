@@ -1,0 +1,3 @@
+function onOpen() {
+  ProsprAdmin.onOpen();
+}
