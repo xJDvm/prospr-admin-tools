@@ -29,7 +29,7 @@ Everything is controlled from the registry spreadsheet. Nothing extra is install
 1. One person chooses **Client tools > Set up**. The drafts will arrive in that person's Gmail.
 2. Check **Monthly report** for each client that wants it and fill in **Client email** (optional). Uncheck it to stop. The checkbox appears when the client's name is written.
 
-From day 3 of each month, at about 6:00, each checked client gets a report tab for the previous month and an email draft. An advisor reviews and sends it. **Last report** and **Report result** show what happened. **Run monthly reports now...** does the same for any month.
+From day 3 of each month, at about 6:00, each checked client gets a report tab for the previous month and an email draft. An advisor reviews and sends it. **Last report** and **Report result** show what happened. Both are cleared at the start of each run and are only informative: the last finished month is stored separately, so clearing them never creates a second draft. **Run monthly reports now...** does the same for any month.
 
 - **One daily check looks for missing reports**, instead of one trigger per client. It does nothing if no box is checked. An error or a list too long for one run is picked up again the next day, and no month is repeated.
 - **The month selector is changed for a few seconds and then restored**, because "Monthly Budget" calculates one month at a time. Someone looking at that tab at that moment will see it change.

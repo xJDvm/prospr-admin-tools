@@ -72,16 +72,16 @@ function readClients_(values) {
   const clients = values.map((row, index) => ({
     rowNumber: index + 2,
     url: text(row, REGISTRY_COLUMNS.url),
+    spreadsheetId: (text(row, REGISTRY_COLUMNS.url).match(SPREADSHEET_URL) || [])[1] || '',
     scriptId: text(row, REGISTRY_COLUMNS.scriptId),
     lastRun: row[REGISTRY_COLUMNS.lastRun - 1],
     wantsReport: row[REGISTRY_COLUMNS.monthlyReport - 1] === true,
     email: text(row, REGISTRY_COLUMNS.email),
-    lastReport: text(row, REGISTRY_COLUMNS.lastReport),
   })).filter((client) => client.url);
 
-  const idOf = (client) => (client.url.match(SPREADSHEET_URL) || [])[1];
   clients.forEach((client) => {
-    client.isRepeated = Boolean(idOf(client)) && clients.some((other) => other !== client && idOf(other) === idOf(client));
+    client.isRepeated = Boolean(client.spreadsheetId)
+      && clients.some((other) => other !== client && other.spreadsheetId === client.spreadsheetId);
   });
   return clients.sort((a, b) => Number(a.lastRun || 0) - Number(b.lastRun || 0));
 }

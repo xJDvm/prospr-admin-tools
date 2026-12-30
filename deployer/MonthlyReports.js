@@ -29,22 +29,46 @@ function runScheduledReports() {
   const today = new Date();
   if (today.getDate() < REPORT_CONFIG.firstDayOfMonth) return;
   const period = previousPeriod_(today);
-  runReports_(period, (client) => client.wantsReport && client.lastReport !== period.key);
+  runReports_(period, (client) => client.wantsReport && !hasReport_(client, period));
 }
 
 function runReports_(period, isSelected) {
-  return withRegistry_((sheet, clients) => processClients_(clients.filter(isSelected), (client, hasTime) => {
-    const result = hasTime
-      ? tryCreateReport_(client, period)
-      : { status: 'Pending', details: 'Time limit reached. The rest continues in the next run.' };
-    if (result.status === 'Draft ready') {
-      // Como texto, porque Sheets convertiría "2025-01" en una fecha.
-      sheet.getRange(client.rowNumber, REGISTRY_COLUMNS.lastReport).setNumberFormat('@').setValue(period.key);
-    }
-    sheet.getRange(client.rowNumber, REGISTRY_COLUMNS.reportResult).setValue(`${period.key} - ${result.status}: ${result.details}`);
+  return withRegistry_((sheet, clients) => {
+    const selected = clients.filter(isSelected);
+    // Se borra el resultado anterior para que lo que se vea sea siempre de esta ejecución.
+    selected.forEach((client) => sheet.getRange(client.rowNumber, REGISTRY_COLUMNS.lastReport, 1, 2).clearContent());
     SpreadsheetApp.flush();
-    return result.status;
-  }));
+
+    return processClients_(selected, (client, hasTime) => {
+      const result = hasTime
+        ? tryCreateReport_(client, period)
+        : { status: 'Pending', details: 'Time limit reached. The rest continues in the next run.' };
+      const isReady = result.status === 'Draft ready';
+      if (isReady) rememberReport_(client, period);
+      // Como texto, porque Sheets convertiría "2025-01" en una fecha.
+      sheet.getRange(client.rowNumber, REGISTRY_COLUMNS.lastReport, 1, 2).setNumberFormat('@')
+        .setValues([[isReady ? period.key : '', `${period.key} - ${result.status}: ${result.details}`]]);
+      SpreadsheetApp.flush();
+      return result.status;
+    });
+  });
+}
+
+/**
+ * El último mes hecho se guarda aparte de las columnas, que son solo informativas. Así,
+ * borrarlas o repetir un mes antiguo no provoca un segundo borrador del mes actual.
+ */
+function hasReport_(client, period) {
+  const lastPeriod = PropertiesService.getDocumentProperties().getProperty(reportKey_(client));
+  return Boolean(lastPeriod) && lastPeriod >= period.key;
+}
+
+function rememberReport_(client, period) {
+  if (!hasReport_(client, period)) PropertiesService.getDocumentProperties().setProperty(reportKey_(client), period.key);
+}
+
+function reportKey_(client) {
+  return `lastReport:${client.spreadsheetId}`;
 }
 
 /** El fallo de un cliente no debe detener a los demás. */
