@@ -2,7 +2,7 @@ const DEPLOY_CONFIG = Object.freeze({
   library: Object.freeze({
     symbol: 'ProsprAdmin',
     id: '11e1pTuYighRGiXEVIF2gGulfGyHP8gagYEYd1xpTe9YHQ5kxEorzc75W',
-    version: '1',
+    version: '2',
   }),
   projectTitle: 'Prospr Admin Tools',
   registrySheet: 'Clients',

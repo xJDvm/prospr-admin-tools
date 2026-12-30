@@ -15,6 +15,7 @@ The PROSPR template already calls a central library (`ProsprScript`) from thin c
 ## Design decisions
 
 - **Access is checked in every action**, not only in the menu. The code is stored as a salted hash in the library's script properties. A session lasts 30 minutes and belongs to one user and one spreadsheet. Five failed attempts block access for 10 minutes.
+- **The code is asked for in a standard prompt**, so it is visible while typing. A masked HTML dialog would run as the browser's default Google account, which fails for people with several accounts open.
 - **The budget is read by its labels**, not by row numbers, so items can be added or removed. Text where a number is expected stops the report and names the cell.
 - **A category is flagged** when it differs by at least 15% and $50. Both limits are in `library/Config.js`.
 - **Drivers** are the items that moved in the same direction as their category and also reach both limits.

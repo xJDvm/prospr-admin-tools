@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { loadScripts } from './load-script.mjs';
 
@@ -52,4 +53,15 @@ test('locking closes the session', () => {
 test('blocks even the correct code after repeated failures', () => {
   for (let attempt = 0; attempt < 5; attempt += 1) assert.equal(access.tryUnlock_('wrong').ok, false);
   assert.match(access.tryUnlock_('correct-code').message, /Too many/);
+});
+
+test('every menu item and library call points to a function that exists', () => {
+  const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+  const main = read('library/Main.js');
+  const client = read('client/AdminMenu.js');
+  const menuFunctions = [...main.matchAll(/addItem\('[^']+', '(\w+)'\)/g)].map((match) => match[1]);
+  const libraryCalls = [...client.matchAll(/ProsprAdmin\.(\w+)\(/g)].map((match) => match[1]);
+  assert.equal(menuFunctions.length, 4);
+  menuFunctions.forEach((name) => assert.match(client, new RegExp(`function ${name}\\(`)));
+  libraryCalls.forEach((name) => assert.match(main, new RegExp(`function ${name}\\(`)));
 });

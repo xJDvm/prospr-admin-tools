@@ -2,12 +2,8 @@
  * Entry points for the Admin menu. All the logic lives in the ProsprAdmin
  * library, so a fix there does not require editing this file.
  */
-function adminShowUnlockDialog() {
-  ProsprAdmin.showUnlockDialog();
-}
-
-function adminUnlock(code) {
-  return ProsprAdmin.unlock(code);
+function adminUnlock() {
+  ProsprAdmin.unlock();
 }
 
 function adminLock() {

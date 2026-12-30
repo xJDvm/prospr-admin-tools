@@ -8,16 +8,21 @@ function onOpen() {
   renderLockedMenu_();
 }
 
-function showUnlockDialog() {
-  const dialog = HtmlService.createHtmlOutputFromFile('UnlockDialog').setWidth(340).setHeight(190);
-  SpreadsheetApp.getUi().showModalDialog(dialog, 'Admin access');
-}
-
-/** Called by the dialog, through the client spreadsheet. */
-function unlock(code) {
-  const result = tryUnlock_(code);
-  if (result.ok) renderUnlockedMenu_();
-  return result;
+/**
+ * Uses a prompt instead of an HTML dialog. With several Google accounts open,
+ * HTML dialogs run as the browser's default account, not as the one in use here.
+ */
+function unlock() {
+  const ui = SpreadsheetApp.getUi();
+  const answer = ui.prompt('Admin access', 'Admin code:', ui.ButtonSet.OK_CANCEL);
+  if (answer.getSelectedButton() !== ui.Button.OK) return;
+  const result = tryUnlock_(answer.getResponseText());
+  if (!result.ok) {
+    ui.alert(result.message);
+    return;
+  }
+  renderUnlockedMenu_();
+  SpreadsheetApp.getActive().toast(result.message, 'Admin');
 }
 
 function lock() {
@@ -71,7 +76,7 @@ function runAsAdmin_(action) {
 
 /** Menu items call functions of the client spreadsheet: see client/AdminMenu.js. */
 function renderLockedMenu_() {
-  SpreadsheetApp.getUi().createMenu('Admin').addItem('Unlock...', 'adminShowUnlockDialog').addToUi();
+  SpreadsheetApp.getUi().createMenu('Admin').addItem('Unlock...', 'adminUnlock').addToUi();
 }
 
 function renderUnlockedMenu_() {
