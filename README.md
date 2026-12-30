@@ -1,6 +1,6 @@
 # PROSPR Admin Tools
 
-Password-protected Admin menu, monthly budget report and bulk deployment for PROSPR plan spreadsheets.
+Password-protected Admin menu, monthly budget report (on demand or automatic) and bulk deployment for PROSPR plan spreadsheets.
 
 ## How it fits together
 
@@ -8,7 +8,7 @@ Password-protected Admin menu, monthly budget report and bulk deployment for PRO
 | --- | --- | --- |
 | `library/` | `ProsprAdmin` library | All the logic: access, report, sheet and email draft |
 | `client/` | Bound to each client spreadsheet | A few functions that call the library |
-| `deployer/` | Bound to the registry spreadsheet | Installs `client/` in a list of spreadsheets |
+| `deployer/` | Bound to the registry spreadsheet | Installs `client/` in a list of spreadsheets and runs the automatic monthly reports |
 
 The PROSPR template already calls a central library (`ProsprScript`) from thin client files. This project follows the same pattern and does not modify that library.
 
@@ -22,11 +22,36 @@ The PROSPR template already calls a central library (`ProsprScript`) from thin c
 - **Emails are only drafts.** They are never sent by the script.
 - **The deployer creates a separate project in each spreadsheet**, because Google has no way to list the scripts a spreadsheet already has. The project ID is saved in the registry, so running it again updates that project instead of creating another.
 
+## Automatic monthly reports
+
+Everything is controlled from the registry spreadsheet. Nothing extra is installed in the client's file.
+
+1. Run **Deployment > Set up registry** once to add the new columns.
+2. Check **Monthly report** for each client that wants it and fill in **Client email** (optional). Uncheck it to stop.
+3. Choose **Monthly reports > Turn on**. The person who does this receives all the drafts in their Gmail, so only one person should do it.
+
+From day 3 of each month, at about 6:00, each checked client gets a report tab for the previous month and an email draft. An advisor reviews and sends it. **Last report** and **Report result** show what happened. **Run now...** does the same for any month.
+
+- **One daily trigger looks for missing reports**, instead of one trigger per client. An error or a list too long for one run is picked up again the next day, and no month is repeated.
+- **The month selector is changed for a few seconds and then restored**, because "Monthly Budget" calculates one month at a time. Someone looking at that tab at that moment will see it change.
+- **No draft is created** if the plan does not cover that year or the month has no transactions.
+- The admin code is not asked for here. Access depends on who can edit the registry and the client spreadsheets.
+
+The start day and the hour are in `deployer/Config.js`.
+
+## Who needs access to what
+
+| Person | Needs |
+| --- | --- |
+| Whoever deploys or turns on the reports | Edit access to the registry and to each client spreadsheet (being the owner is not required), and view access to the library |
+| Whoever opens the Admin menu | Edit access to the spreadsheet and view access to the library. Without the library, the menu does not appear |
+
 ## Known limits
 
 - The admin code prevents accidental use. It is not strong security: anyone who can edit a spreadsheet can also read its data and add their own scripts.
 - `GmailApp` requires the broad Gmail permission, even though the script only creates drafts.
 - Each user must authorize the script the first time they use it in a spreadsheet.
+- With an **External** consent screen in testing, Google authorizations expire after 7 days, which stops the automatic reports. Use an **Internal** one (Google Workspace) in production.
 - Installing takes about 15 seconds per client, and Google stops a script after 6 minutes. Longer lists need several runs: the rest is marked as Pending and goes first next time.
 - A category that stays within the limits is not flagged, even if its items cancel each other out.
 
@@ -39,11 +64,11 @@ The PROSPR template already calls a central library (`ProsprScript`) from thin c
 5. Put the library's script ID and version in `deployer/Config.js`, and push `deployer/` to a project bound to the registry spreadsheet.
 6. Link the deployer to a standard Google Cloud project, because the default one cannot call the Apps Script API:
    - In [Google Cloud](https://console.cloud.google.com), choose or create a project and enable the **Apps Script API**.
-   - Configure its OAuth consent screen. In Google Workspace, choose **Internal**. Otherwise choose **External** and add the people who will deploy as test users; Google asks test users to authorize again from time to time.
+   - Configure its OAuth consent screen. In Google Workspace, choose **Internal**. Otherwise choose **External** and add the people who will deploy as test users.
    - In the deployer's **Project settings**, choose **Change project** and enter the project number. This cannot be undone for that script.
 7. In that spreadsheet, choose **Deployment > Set up registry**, add the clients, and run **Preview** before **Deploy**.
 
-To release a change: create a new library version, update `version` in `deployer/Config.js`, and deploy again.
+To release a change: create a new library version, update its version in `deployer/Config.js` and `deployer/appsscript.json`, and deploy again.
 
 ## Tests
 
@@ -51,4 +76,4 @@ To release a change: create a new library version, update `version` in `deployer
 npm test
 ```
 
-The rules, access control and deployer are tested in Node, without a Google account. All figures in the tests are invented.
+The rules, access control, deployer and report schedule are tested in Node, without a Google account. All figures in the tests are invented.

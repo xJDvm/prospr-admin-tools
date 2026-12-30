@@ -14,7 +14,7 @@ beforeEach(() => {
   remoteFiles = [];
   failUpload = false;
   const respond = (code, body) => ({ getResponseCode: () => code, getContentText: () => JSON.stringify(body) });
-  deployer = loadScripts(['Config', 'ScriptApi', 'ProjectFiles', 'Deployer'].map((name) => `deployer/${name}.js`), {
+  deployer = loadScripts(['Config', 'Registry', 'ScriptApi', 'ProjectFiles', 'Deployer'].map((name) => `deployer/${name}.js`), {
     SpreadsheetApp: { openById: () => ({ getName: () => 'Client plan' }) },
     ScriptApp: { getOAuthToken: () => 'token' },
     Utilities: { sleep: () => {} },
@@ -60,6 +60,9 @@ test('links the shared library at a fixed version', () => {
   const manifest = JSON.parse(deployer.buildClientFiles_()[0].source);
   assert.equal(manifest.dependencies.libraries[0].userSymbol, 'ProsprAdmin');
   assert.equal(manifest.dependencies.libraries[0].developmentMode, false);
+  const own = JSON.parse(readFileSync(new URL('../deployer/appsscript.json', import.meta.url), 'utf8')).dependencies.libraries[0];
+  assert.equal(own.libraryId, manifest.dependencies.libraries[0].libraryId);
+  assert.equal(own.version, manifest.dependencies.libraries[0].version);
 });
 
 test('accepts only spreadsheet URLs', () => {

@@ -1,11 +1,22 @@
 {
   "timeZone": "America/New_York",
+  "dependencies": {
+    "libraries": [
+      {
+        "userSymbol": "ProsprAdmin",
+        "libraryId": "11e1pTuYighRGiXEVIF2gGulfGyHP8gagYEYd1xpTe9YHQ5kxEorzc75W",
+        "version": "4"
+      }
+    ]
+  },
   "exceptionLogging": "STACKDRIVER",
   "runtimeVersion": "V8",
   "oauthScopes": [
     "https://www.googleapis.com/auth/spreadsheets",
     "https://www.googleapis.com/auth/script.container.ui",
     "https://www.googleapis.com/auth/script.external_request",
-    "https://www.googleapis.com/auth/script.projects"
+    "https://www.googleapis.com/auth/script.projects",
+    "https://www.googleapis.com/auth/script.scriptapp",
+    "https://mail.google.com/"
   ]
 }

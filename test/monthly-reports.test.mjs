@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { budgetRows } from './fixtures.mjs';
+import { loadScripts, plain } from './load-script.mjs';
+
+const urlOf = (letter) => `https://docs.google.com/spreadsheets/d/${letter.repeat(30)}/edit`;
+const LIBRARY = ['Config', 'BudgetParser', 'ReportModel', 'ReportSheet', 'EmailDraft', 'Main'].map((name) => `library/${name}.js`);
+
+let month;
+let rows;
+let drafts;
+let library;
+
+const client = {
+  getSheetByName: (name) => (name === 'Monthly Budget' ? {
+    getRange: (cell) => ({
+      getValue: () => month,
+      setValue: (value) => { month = value; },
+      getDisplayValue: () => (cell === 'F3' ? month : '2025'),
+    }),
+    getDataRange: () => ({ getValues: () => rows }),
+  } : null),
+};
+
+beforeEach(() => {
+  month = 'Mar';
+  rows = budgetRows();
+  drafts = [];
+  library = loadScripts(LIBRARY, {
+    SpreadsheetApp: { flush: () => {} },
+    GmailApp: { createDraft: (recipient, subject) => drafts.push([recipient, subject]) },
+  });
+  library.writeReportSheet_ = () => {};
+});
+
+test('reports the requested month and restores the one the client had chosen', () => {
+  library.createReportForPeriod(client, { month: 'Jan', year: '2025' }, 'client@example.com');
+  assert.deepEqual(drafts, [['client@example.com', 'Your monthly budget report - Jan 2025']]);
+  assert.equal(month, 'Mar');
+});
+
+test('creates no draft for a year outside the plan, and still restores the month', () => {
+  assert.throws(() => library.createReportForPeriod(client, { month: 'Dec', year: '2026' }, ''), /covers Dec 2025, not Dec 2026/);
+  assert.deepEqual(drafts, []);
+  assert.equal(month, 'Mar');
+});
+
+test('creates no draft for a month without transactions or with a wrong email', () => {
+  assert.throws(() => library.createReportForPeriod(client, { month: 'Jan', year: '2025' }, 'not an email'), /not valid/);
+  rows = budgetRows().map((row) => row.map((value, column) => (column === 5 && typeof value === 'number' ? 0 : value)));
+  assert.throws(() => library.createReportForPeriod(client, { month: 'Jan', year: '2025' }, ''), /no transactions/);
+  assert.deepEqual(drafts, []);
+});
+
+function loadRegistry({ values, today, createReport = () => {} }) {
+  const writes = {};
+  const range = (rowNumber, column) => ({
+    getValues: () => values,
+    setNumberFormat() { return this; },
+    setValue(value) { writes[`${rowNumber}:${column}`] = value; return this; },
+  });
+  const RealDate = Date;
+  class FixedDate extends RealDate {
+    constructor(...parts) { super(...(parts.length ? parts : [today])); }
+  }
+  const reported = [];
+  const registry = loadScripts(['Config', 'Registry', 'ProjectFiles', 'MonthlyReports'].map((name) => `deployer/${name}.js`), {
+    console: { error: () => {} },
+    Date: FixedDate,
+    LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+    SpreadsheetApp: {
+      flush: () => {},
+      openById: (id) => id,
+      getActive: () => ({ getSheetByName: () => ({ getLastRow: () => values.length + 1, getRange: range }) }),
+    },
+    ProsprAdmin: { createReportForPeriod: (id, period, email) => { reported.push([id[0], period, email]); createReport(id); } },
+  });
+  return { registry, reported, writes };
+}
+
+const row = (letter, wantsReport, lastReport = '') => [letter, urlOf(letter), '', '', '', '', wantsReport, `${letter}@example.com`, lastReport, ''];
+
+test('the schedule covers only checked clients that lack last month', () => {
+  const { registry, reported, writes } = loadRegistry({
+    values: [row('a', true), row('b', false), row('c', true, '2025-01'), row('d', '')], today: new Date(2025, 1, 3, 6),
+  });
+  registry.runScheduledReports();
+  assert.deepEqual(plain(reported), [['a', { month: 'Jan', year: '2025' }, 'a@example.com']]);
+  assert.equal(writes['2:9'], '2025-01');
+});
+
+test('the schedule waits for the first days of the month', () => {
+  const { registry, reported } = loadRegistry({ values: [row('a', true)], today: new Date(2025, 1, 2, 6) });
+  registry.runScheduledReports();
+  assert.deepEqual(reported, []);
+});
+
+test('a failing client does not stop the others and is retried the next day', () => {
+  const { registry, reported, writes } = loadRegistry({
+    values: [row('a', true), row('b', true)], today: new Date(2025, 1, 3, 6),
+    createReport: (id) => { if (id[0] === 'a') throw new Error('No access'); },
+  });
+  registry.runScheduledReports();
+  assert.equal(reported.length, 2);
+  assert.equal(writes['2:9'], undefined);
+  assert.match(writes['2:10'], /Error: No access/);
+  assert.equal(writes['3:9'], '2025-01');
+});
+
+test('January reports December of the previous year', () => {
+  const { registry } = loadRegistry({ values: [], today: new Date(2027, 0, 3) });
+  assert.deepEqual(plain(registry.previousPeriod_(new Date(2027, 0, 3))), { key: '2026-12', month: 'Dec', year: '2026' });
+  assert.throws(() => registry.parsePeriod_('2025-13'), /YYYY-MM/);
+});
+
+test('every menu function of the registry exists', () => {
+  const { registry } = loadRegistry({ values: [], today: new Date() });
+  ['turnOnMonthlyReports', 'turnOffMonthlyReports', 'runReportsNow', 'setUpRegistry'].forEach((name) => assert.equal(typeof registry[name], 'function'));
+});

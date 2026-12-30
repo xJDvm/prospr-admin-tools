@@ -1,8 +1,13 @@
 /** Crea un borrador en Gmail. Nunca se envía: antes lo revisa una persona. */
 function createReportDraft_(report, recipient) {
+  assertValidRecipient_(recipient);
   GmailApp.createDraft(recipient, `Your monthly budget report - ${report.month} ${report.year}`, buildEmailText_(report), {
     htmlBody: buildEmailHtml_(report),
   });
+}
+
+function assertValidRecipient_(recipient) {
+  if (recipient && !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(recipient)) throw new Error('The email address is not valid.');
 }
 
 function buildEmailText_(report) {

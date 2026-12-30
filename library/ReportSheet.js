@@ -27,8 +27,7 @@ function writeReportSheet_(spreadsheet, report) {
     }
   });
   sheet.setColumnWidth(1, 380).setColumnWidths(2, REPORT_WIDTH - 1, 110);
-  spreadsheet.setActiveSheet(sheet);
-  return name;
+  return sheet;
 }
 
 /** Devuelve las filas y su tipo, sin aplicar ningún formato. */
