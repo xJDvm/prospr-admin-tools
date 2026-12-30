@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client tools (demo)</title>
+  <meta name="description" content="Demo of a panel to install the Admin menu and create monthly budget reports for a list of clients.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231f3a5f'/%3E%3Cpath d='M4 5h8M4 8h8M4 11h5' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="notice" aria-label="About this demo">
+    <p><strong>Demo.</strong> The clients are invented and nothing connects to Google. Reports and emails are built with the project's real code; deployments are simulated.</p>
+    <a href="https://github.com/xJDvm/prospr-admin-tools">View the code</a>
+  </aside>
+
+  <main>
+    <header class="heading">
+      <h1>Client tools</h1>
+      <button type="button" class="quiet" id="reset">Reset demo</button>
+    </header>
+
+    <div class="toolbar">
+      <section aria-labelledby="deploy-title">
+        <h2 id="deploy-title">Admin menu</h2>
+        <div class="controls">
+          <button type="button" id="preview">Preview deployment</button>
+          <button type="button" class="primary" id="deploy">Deploy to clients</button>
+        </div>
+      </section>
+      <section aria-labelledby="reports-title">
+        <h2 id="reports-title">Monthly reports</h2>
+        <div class="controls">
+          <label class="visually-hidden" for="month">Month to report</label>
+          <select id="month"></select>
+          <button type="button" class="primary" id="run-reports">Run reports now</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="summary" id="summary" role="status"></p>
+
+    <table>
+      <caption class="visually-hidden">Clients</caption>
+      <thead>
+        <tr>
+          <th scope="col">Client</th>
+          <th scope="col">Admin menu</th>
+          <th scope="col">Last run</th>
+          <th scope="col">Automatic report</th>
+          <th scope="col">Last report</th>
+        </tr>
+      </thead>
+      <tbody id="clients"></tbody>
+    </table>
+    <p class="footnote" id="schedule"></p>
+  </main>
+
+  <dialog id="confirm" class="confirm" aria-labelledby="confirm-text">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="controls">
+        <button value="cancel">Cancel</button>
+        <button value="accept" class="primary">Deploy</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="report" class="report" aria-labelledby="report-title">
+    <header>
+      <div>
+        <h2 id="report-title"></h2>
+        <p id="report-period"></p>
+      </div>
+      <button type="button" class="quiet" id="close-report">Close</button>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Report views">
+      <button type="button" role="tab" id="tab-sheet" aria-controls="panel-sheet">Report tab</button>
+      <button type="button" role="tab" id="tab-email" aria-controls="panel-email">Email draft</button>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-sheet" aria-labelledby="tab-sheet" tabindex="0">
+      <table class="figures"><tbody id="report-rows"></tbody></table>
+    </div>
+    <div class="panel" role="tabpanel" id="panel-email" aria-labelledby="tab-email" hidden>
+      <p class="recipient" id="email-recipient"></p>
+      <iframe id="email-body" title="Email draft" sandbox></iframe>
+    </div>
+  </dialog>
+
+  <script src="source/library/Config.js"></script>
+  <script src="source/library/BudgetParser.js"></script>
+  <script src="source/library/ReportModel.js"></script>
+  <script src="source/library/ReportSheet.js"></script>
+  <script src="source/library/EmailDraft.js"></script>
+  <script src="source/deployer/Config.js"></script>
+  <script src="source/deployer/MonthlyReports.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

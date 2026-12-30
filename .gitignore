@@ -3,3 +3,5 @@ node_modules/
 .clasprc.json
 local/
 deployer/*.template.html
+demo/public/source/
+.wrangler/

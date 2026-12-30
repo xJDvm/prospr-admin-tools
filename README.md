@@ -88,6 +88,14 @@ In production, the library, the registry and the Google Cloud project should bel
 
 To release a change: create a new library version, update its version in `deployer/Config.js` and `deployer/appsscript.json`, and deploy again.
 
+## Panel demo
+
+`demo/` is an optional web panel, only to show how the registry could look: <https://admin-tools-demo.xjdvm.workers.dev>. The clients are invented and it does not connect to Google. It runs the real report and email code from `library/`, and simulates the deployments.
+
+A real panel should be an Apps Script web app inside the registry project, limited to the company domain. A page outside Google would need its own access to the spreadsheets and Gmail.
+
+`npm run demo:deploy` publishes it to Cloudflare.
+
 ## Tests
 
 ```bash

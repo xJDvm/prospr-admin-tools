@@ -4,9 +4,10 @@
   "private": true,
   "description": "Admin menu, monthly budget report and bulk deployment for PROSPR plan spreadsheets",
   "scripts": {
-    "build": "node scripts/build-templates.mjs",
+    "build": "node scripts/build-templates.mjs && node scripts/build-demo.mjs",
     "pretest": "npm run build",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.mjs\"",
+    "demo:deploy": "npm run build && npx wrangler@4 deploy --config demo/wrangler.jsonc"
   },
   "engines": {
     "node": ">=20"
