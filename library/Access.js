@@ -1,16 +1,16 @@
 /**
- * Access control.
+ * Control de acceso.
  *
- * The admin code is stored as a salted hash in the script properties of this
- * library, so it never appears in the source code or in a client spreadsheet.
- * A successful unlock opens a short session for one user in one spreadsheet.
+ * El código de administrador se guarda como un hash con sal en las propiedades
+ * de esta biblioteca. Así nunca aparece en el código ni en la hoja del cliente.
+ * Al acertar, se abre una sesión corta para un usuario en una sola hoja.
  */
 const ACCESS_KEYS = Object.freeze({ plainCode: 'ADMIN_CODE', hash: 'ADMIN_CODE_HASH', salt: 'ADMIN_CODE_SALT' });
 
 /**
- * Run once from the library editor after adding the ADMIN_CODE script property.
- * Replaces the plain code with its salted hash. It is public only because the
- * editor cannot run private functions; it does nothing without that property.
+ * Se ejecuta una vez desde el editor, después de añadir la propiedad ADMIN_CODE.
+ * Sustituye el código en texto plano por su hash. Es pública solo porque el
+ * editor no puede ejecutar funciones privadas; sin esa propiedad no hace nada.
  */
 function saveAdminCode() {
   const properties = PropertiesService.getScriptProperties();
@@ -56,7 +56,7 @@ function closeSession_() {
   CacheService.getUserCache().remove(accessCacheKey_('session'));
 }
 
-/** Sessions are tied to one spreadsheet: unlocking a client never unlocks another. */
+/** La sesión pertenece a una hoja: desbloquear un cliente no desbloquea otro. */
 function accessCacheKey_(name) {
   return `${name}:${SpreadsheetApp.getActive().getId()}`;
 }

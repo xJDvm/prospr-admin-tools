@@ -1,6 +1,6 @@
 /**
- * Entry points for the Admin menu. All the logic lives in the ProsprAdmin
- * library, so a fix there does not require editing this file.
+ * Funciones que ejecuta el menú Admin. Toda la lógica está en la biblioteca
+ * ProsprAdmin, así que una corrección allí no obliga a editar este archivo.
  */
 function adminUnlock() {
   ProsprAdmin.unlock();

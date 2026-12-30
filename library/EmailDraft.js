@@ -1,4 +1,4 @@
-/** Creates a Gmail draft. It is never sent: a person reviews it first. */
+/** Crea un borrador en Gmail. Nunca se envía: antes lo revisa una persona. */
 function createReportDraft_(report, recipient) {
   GmailApp.createDraft(recipient, `Your monthly budget report - ${report.month} ${report.year}`, buildEmailText_(report), {
     htmlBody: buildEmailHtml_(report),

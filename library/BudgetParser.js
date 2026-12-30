@@ -1,12 +1,12 @@
 /**
- * Turns the "Monthly Budget" grid into categories. Pure function: it does not
- * call Google services, so it can be tested outside Apps Script.
+ * Convierte la tabla de "Monthly Budget" en categorías. No llama a servicios de
+ * Google, por lo que se puede probar fuera de Apps Script.
  *
- * Layout: column A holds sections and grand totals, column B holds category
- * names and their "Total ..." rows, and column C holds the line items. Labels
- * are used instead of row numbers because clients can add or remove items.
+ * Estructura: la columna A tiene las secciones y los totales generales; la B, las
+ * categorías y sus filas "Total ..."; la C, los conceptos. Se busca por etiqueta y
+ * no por número de fila, porque cada cliente puede añadir o quitar conceptos.
  *
- * @param {Array<Array<*>>} rows Values of the sheet, starting at row 1.
+ * @param {Array<Array<*>>} rows Valores de la hoja, desde la fila 1.
  */
 function parseBudget_(rows) {
   const columns = CONFIG.budget.columns;
@@ -49,7 +49,7 @@ function parseBudget_(rows) {
   return { categories, totals };
 }
 
-/** Blank cells count as zero. Any other text is an error, never a silent zero. */
+/** Una celda vacía vale cero. Cualquier otro texto es un error, nunca un cero oculto. */
 function toAmount_(value, cell) {
   if (value === '' || value === null || value === undefined) return 0;
   if (typeof value === 'number' && Number.isFinite(value)) return value;

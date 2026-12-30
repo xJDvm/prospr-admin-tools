@@ -1,6 +1,6 @@
 /**
- * Business rules of the monthly report. Pure functions shared by the sheet and
- * the email, so both outputs always show the same figures.
+ * Reglas de negocio del reporte mensual. Las usan la pestaña y el correo, así que
+ * los dos muestran siempre las mismas cifras.
  */
 
 /** @returns {{month: string, year: string, summary: Array, categories: Array}} */
@@ -24,7 +24,7 @@ function buildReport_(budget, period) {
   return { month: period.month, year: period.year, summary, categories };
 }
 
-/** The ratio is null when nothing was planned, because a percentage would be meaningless. */
+/** La proporción es null si no había nada planificado: un porcentaje no tendría sentido. */
 function compare_({ planned, actual }) {
   const difference = Math.round((actual - planned) * 100) / 100;
   return { planned, actual, difference, ratio: planned === 0 ? null : difference / Math.abs(planned) };
@@ -35,14 +35,14 @@ function isSignificant_({ difference, ratio }) {
   return ratio === null || Math.abs(ratio) >= CONFIG.report.minDeviationRatio;
 }
 
-/** Spending less is good news; earning or saving less is not. */
+/** Gastar menos es buena noticia; ganar o ahorrar menos, no. */
 function isFavorable_(kind, difference) {
   return kind === 'expense' ? difference <= 0 : difference >= 0;
 }
 
 /**
- * Items that pushed the category in the direction it moved. Items that moved the
- * other way are left out because they reduce the deviation instead of causing it.
+ * Conceptos que empujaron la categoría en la dirección en que se movió. Los que
+ * fueron en sentido contrario se omiten: reducen la desviación, no la causan.
  */
 function findDrivers_(category, categoryComparison) {
   const direction = Math.sign(categoryComparison.difference);

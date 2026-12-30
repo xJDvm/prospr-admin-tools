@@ -1,6 +1,6 @@
 const row = (section, category, item, planned = '', actual = '') => [section, category, item, planned, '', actual];
 
-// Invented figures with the same layout as the "Monthly Budget" tab.
+// Cifras inventadas con la misma estructura que la pestaña "Monthly Budget".
 export const budgetRows = () => [
   row('', '', '', 'Month'),
   row('', 'Monthly Budget ', '', 'Budget', 'Actual '),

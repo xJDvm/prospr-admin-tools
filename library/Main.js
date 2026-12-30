@@ -1,16 +1,16 @@
 /**
- * Public functions of the library. Everything else ends with "_", which makes
- * it private. Every admin action checks access here, not only in the menu.
+ * Funciones públicas de la biblioteca. Las demás terminan en "_", que las hace
+ * privadas. Cada acción comprueba el acceso aquí, no solo en el menú.
  */
 
-/** Adds the locked Admin menu. Call it from onOpen() in the client spreadsheet. */
+/** Añade el menú Admin bloqueado. Se llama desde onOpen() en la hoja del cliente. */
 function onOpen() {
   renderLockedMenu_();
 }
 
 /**
- * Uses a prompt instead of an HTML dialog. With several Google accounts open,
- * HTML dialogs run as the browser's default account, not as the one in use here.
+ * Usa una ventana estándar y no una HTML. Con varias cuentas de Google abiertas,
+ * la HTML se ejecuta con la cuenta principal del navegador, no con la de la hoja.
  */
 function unlock() {
   const ui = SpreadsheetApp.getUi();
@@ -74,7 +74,7 @@ function runAsAdmin_(action) {
   }
 }
 
-/** Menu items call functions of the client spreadsheet: see client/AdminMenu.js. */
+/** Las opciones llaman a funciones de la hoja del cliente: ver client/AdminMenu.js. */
 function renderLockedMenu_() {
   SpreadsheetApp.getUi().createMenu('Admin').addItem('Unlock...', 'adminUnlock').addToUi();
 }

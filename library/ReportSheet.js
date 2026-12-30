@@ -3,7 +3,7 @@ const REPORT_COLORS = Object.freeze({
 });
 const REPORT_WIDTH = 5;
 
-/** Writes the report to its own tab. Running it again refreshes the same month. */
+/** Escribe el reporte en su propia pestaña. Si se repite, actualiza el mismo mes. */
 function writeReportSheet_(spreadsheet, report) {
   const name = `Monthly Report - ${report.month} ${report.year}`;
   const sheet = spreadsheet.getSheetByName(name) || spreadsheet.insertSheet(name, spreadsheet.getNumSheets());
@@ -31,7 +31,7 @@ function writeReportSheet_(spreadsheet, report) {
   return name;
 }
 
-/** Pure function: the rows and their type, without any formatting calls. */
+/** Devuelve las filas y su tipo, sin aplicar ningún formato. */
 function buildReportRows_(report) {
   const blank = () => ({ type: 'blank', values: ['', '', '', '', ''] });
   const text = (type, value) => ({ type, values: [asPlainText_(value), '', '', '', ''] });
@@ -56,7 +56,7 @@ function buildReportRows_(report) {
   return rows;
 }
 
-/** Prevents a client label that starts with "=" from being run as a formula. */
+/** Evita que una etiqueta que empiece por "=" se ejecute como fórmula. */
 function asPlainText_(value) {
   const text = String(value);
   return /^[=+\-@]/.test(text) ? `'${text}` : text;

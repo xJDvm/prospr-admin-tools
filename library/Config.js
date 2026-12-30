@@ -1,14 +1,14 @@
-/** Settings that the business may want to change. Nothing here is secret. */
+/** Valores que el negocio puede querer cambiar. Aquí no hay nada secreto. */
 const CONFIG = Object.freeze({
   budget: Object.freeze({
     sheetName: 'Monthly Budget',
     yearCell: 'F2',
     monthCell: 'F3',
-    // Zero-based positions of the columns that the report reads.
+    // Posición de las columnas que lee el reporte, empezando en cero.
     columns: Object.freeze({ section: 0, category: 1, item: 2, planned: 3, actual: 5 }),
   }),
   report: Object.freeze({
-    // A difference is significant when it reaches BOTH limits.
+    // Una desviación es importante solo si alcanza LOS DOS límites.
     minDeviationRatio: 0.15,
     minDeviationAmount: 50,
     maxDrivers: 5,

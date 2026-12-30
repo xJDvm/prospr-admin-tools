@@ -1,4 +1,4 @@
-/** Small client for the Apps Script API. */
+/** Cliente mínimo para la API de Apps Script. */
 const SCRIPT_API_URL = 'https://script.googleapis.com/v1/projects';
 
 function createBoundProject_(title, spreadsheetId) {
@@ -22,7 +22,7 @@ function callScriptApi_(method, path, payload) {
   };
   if (payload) options.payload = JSON.stringify(payload);
 
-  // Creating a project is not safe to repeat, so only the other calls are retried.
+  // Repetir la creación duplicaría el proyecto, así que solo se reintentan las demás.
   const maxAttempts = method === 'post' ? 1 : 3;
   for (let attempt = 1; ; attempt += 1) {
     const response = UrlFetchApp.fetch(SCRIPT_API_URL + path, options);

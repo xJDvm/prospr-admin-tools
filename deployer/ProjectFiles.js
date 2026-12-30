@@ -1,4 +1,4 @@
-/** Files installed in every client, read from the templates copied from client/. */
+/** Archivos que se instalan en cada cliente, leídos de las plantillas de client/. */
 function buildClientFiles_() {
   const readTemplate = (name) => HtmlService.createTemplateFromFile(`${name}.template`).getRawContent();
   const { symbol, id, version } = DEPLOY_CONFIG.library;
@@ -15,7 +15,7 @@ function haveSameContent_(current, expected) {
   return fingerprintFiles_(current) === fingerprintFiles_(expected);
 }
 
-/** Ignores the order of files and JSON keys, and values that Google leaves out when false. */
+/** Ignora el orden de archivos y claves JSON, y los valores false que Google omite. */
 function fingerprintFiles_(files) {
   const sortKeys = (value) => {
     if (Array.isArray(value)) return value.map(sortKeys);

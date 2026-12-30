@@ -1,9 +1,9 @@
 /**
- * Installs or updates the Admin menu in many client spreadsheets.
+ * Instala o actualiza el menú Admin en muchas hojas de clientes.
  *
- * Google offers no way to find the scripts that a spreadsheet already has.
- * For that reason each client gets a separate project, "Prospr Admin Tools",
- * whose ID is saved in the registry. Existing client code is never modified.
+ * Google no permite averiguar qué scripts tiene ya una hoja. Por eso cada cliente
+ * recibe un proyecto aparte, "Prospr Admin Tools", cuyo ID se guarda en la lista.
+ * El código que el cliente ya tuviera no se modifica nunca.
  */
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Deployment')
@@ -50,7 +50,7 @@ function runDeployment_(isPreview) {
       const result = hasTime
         ? tryDeployClient_(sheet, client, files, isPreview)
         : { status: 'Pending', details: 'Time limit reached. Run it again to continue.' };
-      // Pending rows keep their previous date, so the next run starts with them.
+      // Las filas pendientes conservan su fecha, así la próxima ejecución empieza por ellas.
       const lastRun = hasTime ? new Date() : client.lastRun;
       counts[result.status] = (counts[result.status] || 0) + 1;
       sheet.getRange(client.rowNumber, REGISTRY_COLUMNS.status, 1, 3).setValues([[result.status, lastRun, result.details]]);
@@ -63,7 +63,7 @@ function runDeployment_(isPreview) {
   }
 }
 
-/** Oldest first, so a list too long for one run is completed by the next ones. */
+/** Primero las más antiguas: una lista larga se completa en varias ejecuciones. */
 function readClients_(values) {
   const text = (row, column) => String(row[column - 1]).trim();
   const clients = values.map((row, index) => ({
@@ -73,7 +73,7 @@ function readClients_(values) {
     lastRun: row[REGISTRY_COLUMNS.lastRun - 1],
   })).filter((client) => client.url);
 
-  // Installing twice in the same spreadsheet would create two menus.
+  // Instalar dos veces en la misma hoja crearía dos menús.
   const idOf = (client) => (client.url.match(SPREADSHEET_URL) || [])[1];
   clients.forEach((client) => {
     client.isRepeated = Boolean(idOf(client)) && clients.some((other) => other !== client && idOf(other) === idOf(client));
@@ -81,7 +81,7 @@ function readClients_(values) {
   return clients.sort((a, b) => Number(a.lastRun || 0) - Number(b.lastRun || 0));
 }
 
-/** One failing client must not stop the others. */
+/** El fallo de un cliente no debe detener a los demás. */
 function tryDeployClient_(sheet, client, files, isPreview) {
   try {
     if (client.isRepeated) throw new Error('This spreadsheet is repeated in the list.');
@@ -112,7 +112,7 @@ function deployClient_({ spreadsheetId, scriptId, files, isPreview, saveScriptId
   let targetId = scriptId;
   if (!targetId) {
     targetId = createBoundProject_(DEPLOY_CONFIG.projectTitle, spreadsheetId);
-    // Saved before uploading the code: if the upload fails, the next run reuses this project.
+    // Se guarda antes de subir el código: si la subida falla, se reutiliza este proyecto.
     saveScriptId(targetId);
   }
   updateProjectFiles_(targetId, files);

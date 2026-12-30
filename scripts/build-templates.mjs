@@ -1,5 +1,5 @@
-// Copies the client files into the deployer as raw templates, so the code that
-// is deployed to clients has a single source of truth: the client/ folder.
+// Copia los archivos de client/ al desplegador como plantillas. Así el código que
+// reciben los clientes tiene un único origen: la carpeta client/.
 import { copyFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
